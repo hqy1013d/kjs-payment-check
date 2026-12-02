@@ -27,7 +27,7 @@ async function request(path, mode='navigate') {
 (async()=>{
   let installation;
   handlers.install({waitUntil:value=>{installation=value;}});await installation;
-  assert.equal(cacheName,'kjs-payment-v9');
+  assert.equal(cacheName,'kjs-payment-v10');
   assert.ok(installed.every(request=>request.cache==='reload'));
   assert.ok(installed.some(request=>request.url.endsWith('worker.min.js?v=20261202.9')));
   entries.set(key('./'),new Response('stale release'));
