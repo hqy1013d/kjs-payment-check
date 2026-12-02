@@ -5,6 +5,8 @@ const base = 'https://hqy1013d.github.io/kjs-payment-check/';
 const handlers = {};
 const entries = new Map();
 const importedEntries = new Map();
+const stableEntries = new Map(), legacyEntries = new Map();
+const storage = entries => ({match:async request=>entries.get(key(request))?.clone(),put:async(request,response)=>entries.set(key(request),response.clone())});
 let installed = [], offline = false, requests = 0, cacheName;
 const key = request => new URL(typeof request === 'string' ? request : request.url, base).href;
 const cache = {
@@ -14,20 +16,20 @@ const cache = {
 };
 const ctx = vm.createContext({ URL, AbortController, setTimeout, clearTimeout,
   Request: class { constructor(url, options) { this.url=key(url); this.cache=options?.cache; } },
-  caches: {open:async name=>{cacheName=name;return name==='kjs-ocr-import-v1'?{match:async request=>importedEntries.get(key(request))?.clone()}:cache;}},
+  caches: {keys:async()=>['kjs-payment-v9','kjs-payment-v12','kjs-ocr-assets-tess6-model4-v1','kjs-ocr-import-v1'],open:async name=>{cacheName=name;return name==='kjs-ocr-import-v1'?storage(importedEntries):name==='kjs-ocr-assets-tess6-model4-v1'?storage(stableEntries):name==='kjs-payment-v9'?storage(legacyEntries):cache;}},
   fetch:async () => { requests++;if(offline)throw new Error('offline');return new Response('current release'); },
   self:{location:{origin:new URL(base).origin},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}}
 });
 vm.runInContext(fs.readFileSync('sw.js','utf8'), ctx);
 async function request(path, mode='navigate') {
-  let response;
-  handlers.fetch({request:{method:'GET',url:key(path),mode},respondWith:value=>{response=value;}});
-  return (await response).text();
+  let response; const pending=[];
+  handlers.fetch({request:{method:'GET',url:key(path),mode},waitUntil:value=>pending.push(value),respondWith:value=>{response=value;}});
+  const text = await (await response).text();await Promise.all(pending);return text;
 }
 (async()=>{
   let installation;
   handlers.install({waitUntil:value=>{installation=value;}});await installation;
-  assert.equal(cacheName,'kjs-payment-v11');
+  assert.equal(cacheName,'kjs-payment-v12');
   assert.ok(installed.every(request=>request.cache==='reload'));
   assert.ok(installed.some(request=>request.url.endsWith('worker.min.js?v=20261202.9')));
   entries.set(key('./'),new Response('stale release'));
@@ -45,6 +47,13 @@ async function request(path, mode='navigate') {
   offline=true;
   assert.equal(await request('./vendor/core/tesseract-core-lstm.wasm','cors'),'imported engine');
   assert.equal(requests,count); // Offline imported engine must not start a download.
+  legacyEntries.set(key('./vendor/languages/chi_sim.traineddata.gz'),new Response('previously downloaded model'));
+  assert.equal(await request('./vendor/languages/chi_sim.traineddata.gz','cors'),'previously downloaded model');
+  assert.equal(requests,count);
+  legacyEntries.clear();entries.clear();
+  assert.equal(await request('./vendor/languages/chi_sim.traineddata.gz','cors'),'previously downloaded model');
+  assert.equal(requests,count);
+  console.log('PASS model migration from old page cache and stable reuse after page cache removal');
   const assets=JSON.parse(fs.readFileSync('offline-assets.json','utf8'));
   const html=fs.readFileSync('index.html','utf8');
   for(const [,src] of html.matchAll(/<script src="([^"]+)"/g)){

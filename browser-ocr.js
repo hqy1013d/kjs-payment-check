@@ -25,7 +25,7 @@ async function loadOCRLanguage(session, code, label) {
   if (typeof readImportedOCRModel === 'function') {
     const imported = await readImportedOCRModel(code);
     if (session.closed) throw new Error('本次截图识别已取消');
-    if (imported) { ocrHint(`已读取本机导入的${label}模型，无需下载…`); return imported; }
+    if (imported) { ocrHint(`已读取本机缓存的${label}模型，无需下载…`); return imported; }
   }
   const sources = [
     new URL(`vendor/languages/${code}.traineddata.gz`, location.href).href,
@@ -77,6 +77,7 @@ async function downloadOCRLanguage(session, url, code, label, attempt) {
     let offset = 0;
     for (const chunk of chunks) { data.set(chunk, offset); offset += chunk.length; }
     if (!size) throw new Error(`${label}识别模型为空`);
+    if (typeof rememberOCRModel === 'function') await rememberOCRModel(code, data);
     return { code, data };
   } catch (error) {
     if (error.name === 'AbortError') throw new Error(`${label}识别模型下载中断或超时，主站和备用下载源均未能完成加载；请检查网络后重试，也可粘贴文字核对`);

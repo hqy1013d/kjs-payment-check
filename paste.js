@@ -44,7 +44,7 @@ async function recognizeImage(file){
   if(file.size>15*1024*1024)throw Error('截图须小于15MB。');
   const text=await recognizeLocally(file);if(task!==imageTask)return;
   if(!text?.trim())throw Error('截图中未识别到文字，请更换清晰截图或输入文字。');
-  $('pasteText').value=text;$('ocrHint').textContent='截图文字已在本机提取，可直接修正。请检查版本、时长、金额与原图一致。';quickCheck();
+  $('pasteText').value=text;$('ocrHint').textContent='截图文字已在本机提取，可直接修正。请检查版本、时长、金额与原图一致。'+(typeof getOCRPersistenceNotice==='function'?getOCRPersistenceNotice():'');quickCheck();
  }catch(error){if(task!==imageTask)return;$('ocrHint').textContent='截图识别已停止；重新粘贴或上传即可重试，也可直接粘贴文字。';$('pasteResult').className='status bad';$('pasteResult').textContent='截图识别未完成：'+error.message+'。可改为粘贴文字，或更换清晰截图。'}
  finally{if(task===imageTask)delete $('pasteResult').dataset.ocrPending;}
 }
