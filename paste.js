@@ -1,0 +1,58 @@
+const groupNames={regular:'常规平台',jd:'京东','1688':'1688',full:'小红书 / 淘宝代付'};
+let imageURL=null, imageTask=0;
+function quickCheck(){
+ const result=$('pasteResult');result.replaceChildren();result.className='status';
+ const node=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e};
+ const add=text=>result.append(node('p',text));
+ const heading=(title,subtitle)=>{result.append(node('h3',title,'result-title'));if(subtitle)result.append(node('p',subtitle,'result-subtitle'))};
+ const selectedType=$('pastePlan').value;
+ $('paymentScopeLabel').hidden=selectedType==='upgrade';
+ $('typeHint').textContent=selectedType==='upgrade'?'临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。':selectedType==='multi'?'多店优惠：仅查“多店优惠”价目表（1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。':'大单线下优惠：仅查“大单线下优惠”价目表（半年 / 1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。';
+ if(!$('pasteText').value.trim()){heading('等待核对','粘贴一段报价或截图，即可查看应收金额和差额。');return}
+ const parsed=parseText($('pasteText').value,{plan:selectedType}),override=$('pasteGroup').value;
+ if(override&&parsed.group&&override!==parsed.group)parsed.warnings.push('补选平台与文字中的平台不一致，请先核实。');
+ const group=override||parsed.group;
+ const context=()=>{
+  if(parsed.shopName){const shop=node('div',undefined,'result-shop');shop.append(node('strong',parsed.shopName));result.append(shop)}
+  const meta=node('div',undefined,'result-meta');
+  for(const text of [selectedType==='upgrade'?'临时升级':selectedType==='multi'?'多店优惠':'大单线下优惠',parsed.after?(parsed.before?parsed.before+' → ':'')+parsed.after:null,parsed.months?parsed.months+'个月':null,group?groupNames[group]:null,parsed.discount?parsed.discount*10+'折':null,parsed.mode==='order'?($('paymentScope').value==='offline'?'仅线下支付':'含基础版总额'):null])if(text)meta.append(node('span',text));result.append(meta);
+ };
+ if(parsed.missing.length||parsed.warnings.length){result.className='status pending';heading('暂无法核对','请先补全或确认以下信息，当前不作金额正确与否的判断。');context();if(parsed.missing.length)add('需要补充：'+parsed.missing.join('、'));parsed.warnings.forEach(add);add('可直接修改上方识别文字，再点击“核对金额”。');return}
+ const groups=group?[group]:parsed.mode==='upgrade'?['regular','jd','1688']:['regular','jd','1688','full'];
+ if(!group){result.className='status pending';heading('请选择平台后确认','以下分别按各计价组试算，不作为最终核对结论。');context()}
+ for(const g of groups){try{
+  if(!DATA.versions.includes(parsed.after)||(parsed.mode==='upgrade'&&!DATA.versions.includes(parsed.before)))throw Error('版本不在原表价格清单中。');
+  const q=quote({...parsed,group:g,paymentScope:$('paymentScope').value}),comparison=compareAmount(q,parsed.amount),diff=comparison.diff;
+  if((parsed.roundingPairs||[]).some(pair=>pair.some(value=>!compareAmount(q,value).valid)))throw Error('表格与备注金额不一致，且并非同一计算结果的保留小数与取整两种金额。');
+  if(group){
+   result.className='status '+(diff===0?'good':'bad');
+   heading(diff===0?'✓ 金额正确':`金额有误 · ${diff>0?'多算':'少算'} ${money(Math.abs(diff)/100)}`,diff===0?'金额正确，本次采用：'+comparison.basis+'。':`你填写了 ${money(parsed.amount)}，按价格表应为 ${money(comparison.reference)}。`);
+   context();
+   const metrics=node('div',undefined,'result-metrics');for(const [label,value] of [['应收金额（本次口径）',comparison.reference],['你填写的金额',parsed.amount],[diff>0?'多算金额':diff<0?'少算金额':'差额',Math.abs(diff)/100]]){const metric=node('div',undefined,'result-metric');metric.append(node('span',label),node('strong',money(value)));metrics.append(metric)}result.append(metrics);
+   const calc=node('div',undefined,'result-calculation');calc.append(node('strong','计算明细'),node('p',q.formula));if(comparison.allowed.length>1)calc.append(node('p','两种金额均可接受：'+comparison.allowed.map(money).join(' 或 ')+'；仅接受保留两位小数或直接舍掉小数，不按任意差额容差判断。'));result.append(calc);
+  }else{const candidate=node('div',undefined,'result-candidate');candidate.append(node('h4',groupNames[g]),node('p',`可接受 ${comparison.allowed.map(money).join(' 或 ')} · ${diff===0?'与填写金额一致':(diff>0?'多算 ':'少算 ')+money(Math.abs(diff)/100)}`),node('p',q.formula));result.append(candidate)}
+ }catch(error){if(group){result.className='status pending';heading('暂无法核对','此项未生成金额结论。');context()}add(`${groupNames[g]}：${error.message}`)}}
+ if(parsed.mode==='order'&&parsed.plan==='none')add('以上按原价订购核对；如有优惠，请在文字中注明“多店优惠95折”或“大单优惠9折”等。');
+ if(parsed.mode==='order'&&parsed.plan!=='none')add('优惠资格需另行确认，此处仅核对金额。');
+}
+async function recognizeImage(file){
+ const task=++imageTask;
+ if(imageURL)URL.revokeObjectURL(imageURL);imageURL=URL.createObjectURL(file);$('imagePreview').src=imageURL;$('imagePreview').hidden=false;
+ $('pasteText').value='';$('pasteResult').className='status';$('pasteResult').textContent='正在识别截图…';
+ if(location.protocol==='file:'){$('pasteResult').textContent='请通过共享网址或已安装的桌面应用打开后识别截图。';return}
+ try{
+  if(file.size>15*1024*1024)throw Error('截图须小于15MB。');
+  const text=await recognizeLocally(file);if(task!==imageTask)return;
+  if(!text?.trim())throw Error('截图中未识别到文字，请更换清晰截图或输入文字。');
+  $('pasteText').value=text;$('ocrHint').textContent='截图文字已在本机提取，可直接修正。请检查版本、时长、金额与原图一致。';quickCheck();
+ }catch(error){if(task!==imageTask)return;$('pasteResult').className='status bad';$('pasteResult').textContent='截图识别未完成：'+error.message+'。可改为粘贴文字，或更换清晰截图。'}
+}
+$('checkPaste').onclick=quickCheck;
+$('pasteText').addEventListener('input',()=>{imageTask++;quickCheck()});
+$('pasteGroup').addEventListener('change',quickCheck);
+$('pastePlan').addEventListener('change',quickCheck);
+$('paymentScope').addEventListener('change',quickCheck);
+$('clearPaste').onclick=()=>{imageTask++;$('pasteText').value='';$('pasteGroup').value='regular';$('pastePlan').value='upgrade';$('paymentScope').value='offline';$('paymentScopeLabel').hidden=true;$('typeHint').textContent='临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。';$('imageFile').value='';$('imagePreview').hidden=true;if(imageURL)URL.revokeObjectURL(imageURL);imageURL=null;quickCheck();$('pasteText').focus()};
+$('pasteZone').addEventListener('paste',event=>{const image=[...event.clipboardData.items].find(item=>item.type.startsWith('image/'));if(image){event.preventDefault();recognizeImage(image.getAsFile())}});
+$('imageFile').addEventListener('change',()=>{if($('imageFile').files[0])recognizeImage($('imageFile').files[0])});
+if(location.protocol!=='file:')$('ocrHint').textContent='截图在当前设备的浏览器中识别，不上传服务器。Mac可按⌘V，Windows可按Ctrl+V粘贴截图。';
