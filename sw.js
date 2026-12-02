@@ -1,5 +1,5 @@
-const VERSION = 'kjs-payment-v10';
-const SHELL = ['./', './index.html', './parser.js?v=20261202.9', './paste.js?v=20261202.9', './browser-ocr.js?v=20261202.9', './install.js?v=20261202.9', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './offline-assets.json', './offline-ocr.js?v=20261202.9', './vendor/tesseract/tesseract.min.js?v=20261202.9', './vendor/tesseract/worker.min.js?v=20261202.9'];
+const VERSION = 'kjs-payment-v11';
+const SHELL = ['./', './index.html', './parser.js?v=20261202.9', './paste.js?v=20261202.11', './browser-ocr.js?v=20261202.9', './install.js?v=20261202.9', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './offline-assets.json', './offline-ocr.js?v=20261202.9', './vendor/tesseract/tesseract.min.js?v=20261202.9', './vendor/tesseract/worker.min.js?v=20261202.9'];
 self.addEventListener('install', event => event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', event => {

@@ -27,7 +27,7 @@ async function request(path, mode='navigate') {
 (async()=>{
   let installation;
   handlers.install({waitUntil:value=>{installation=value;}});await installation;
-  assert.equal(cacheName,'kjs-payment-v10');
+  assert.equal(cacheName,'kjs-payment-v11');
   assert.ok(installed.every(request=>request.cache==='reload'));
   assert.ok(installed.some(request=>request.url.endsWith('worker.min.js?v=20261202.9')));
   entries.set(key('./'),new Response('stale release'));
@@ -48,7 +48,7 @@ async function request(path, mode='navigate') {
   const assets=JSON.parse(fs.readFileSync('offline-assets.json','utf8'));
   const html=fs.readFileSync('index.html','utf8');
   for(const [,src] of html.matchAll(/<script src="([^"]+)"/g)){
-    assert.match(src,/\?v=20261202\.9$/);
+    assert.match(src,/\?v=\d{8}\.\d+$/);
     assert.ok(assets.includes('./'+src));
   }
   for(const asset of assets)assert.ok(fs.existsSync(asset.split('?')[0]),asset);

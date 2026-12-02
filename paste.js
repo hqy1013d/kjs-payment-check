@@ -56,4 +56,3 @@ $('paymentScope').addEventListener('change',quickCheck);
 $('clearPaste').onclick=()=>{imageTask++;cancelOCR();$('ocrHint').textContent='可重新粘贴文字或截图。';$('pasteText').value='';$('pasteGroup').value='regular';$('pastePlan').value='upgrade';$('paymentScope').value='offline';$('paymentScopeLabel').hidden=true;$('typeHint').textContent='临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。';$('imageFile').value='';$('imagePreview').hidden=true;if(imageURL)URL.revokeObjectURL(imageURL);imageURL=null;quickCheck();$('pasteText').focus()};
 $('pasteZone').addEventListener('paste',event=>{const image=[...event.clipboardData.items].find(item=>item.type.startsWith('image/'));if(image){event.preventDefault();recognizeImage(image.getAsFile())}});
 $('imageFile').addEventListener('change',()=>{if($('imageFile').files[0])recognizeImage($('imageFile').files[0])});
-if(location.protocol!=='file:')$('ocrHint').textContent='截图在当前设备的浏览器中识别，不上传服务器。Mac可按⌘V，Windows可按Ctrl+V粘贴截图。';
