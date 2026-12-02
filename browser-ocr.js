@@ -1,6 +1,10 @@
 // OCR runs locally; only the application and language models are downloaded.
 let ocrSession;
-function ocrHint(text) { document.getElementById('ocrHint').textContent = text; }
+function ocrHint(text) {
+  document.getElementById('ocrHint').textContent = text;
+  const result = document.getElementById('pasteResult');
+  if (result?.dataset?.ocrPending === 'true') result.textContent = text;
+}
 function cancelOCR() {
   const session = ocrSession;
   if (!session) return;
@@ -91,7 +95,7 @@ function getOCRSession() {
     if (session.closed) throw new Error('本次截图识别已取消');
     ocrHint('模型下载完成，正在启动本机识别引擎…');
     return ocrDeadline(session, Tesseract.createWorker(langs, 1, {
-      workerPath: new URL('vendor/tesseract/worker.min.js', location.href).href,
+      workerPath: new URL('vendor/tesseract/worker.min.js?v=20261202.8', location.href).href,
       corePath: new URL('vendor/core/', location.href).href,
       workerBlobURL: false,
       cacheMethod: 'none',

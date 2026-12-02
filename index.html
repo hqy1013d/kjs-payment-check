@@ -10,6 +10,7 @@
 <label for="pasteText">粘贴文字或截图（Mac：⌘V / Windows：Ctrl+V）</label>
 <textarea id="pasteText" rows="5" placeholder="例如：100单升级到300单3个月90&#10;也可以粘贴包含备注、金额、生效和到期日期的完整页面文字。" style="width:100%;font:inherit;line-height:1.7;padding:16px;margin:12px 0;border:1px solid #b9cacc;border-radius:8px;resize:vertical"></textarea>
 <div class="grid"><label>平台（默认淘宝，可切换）<select id="pasteGroup"><option value="">自动识别；未注明则分别列出结果</option><option value="regular" selected>淘宝（常规计价，同拼多多、抖店、快手、微信）</option><option value="jd">京东</option><option value="1688">1688</option><option value="full">小红书 / 淘宝代付</option></select></label><label>也可以上传截图<input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+<p class="muted" id="webVersion">网页版：20261202.8</p>
 <p id="ocrHint" class="muted">截图在浏览器本机识别，不上传服务器。</p>
 <div class="grid"><label>核对类型<select id="pastePlan"><option value="upgrade" selected>临时升级</option><option value="multi">多店优惠</option><option value="bulk">大单线下优惠</option></select></label><label id="paymentScopeLabel" hidden>订购核对金额范围<select id="paymentScope"><option value="offline">线下差价支付（不含线上基础版）</option><option value="total">订购总额（含基础版）</option></select></label></div>
 <p id="typeHint" class="muted">临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。</p>
@@ -94,4 +95,4 @@ for(const id of ['group','before','after','months','discount'])$(id).addEventLis
 $('plan').addEventListener('change',()=>{$('discount').value='';configure()});$('actual').addEventListener('input',render);
 for(const [id,next] of [['upgradeTab','upgrade'],['orderTab','order']])$(id).onclick=()=>{mode=next;for(const tab of ['upgradeTab','orderTab'])$(tab).setAttribute('aria-selected',String(tab===id));configure()};
 configure();
-</script><script src="vendor/tesseract/tesseract.min.js"></script><script src="browser-ocr.js"></script><script src="parser.js"></script><script src="paste.js"></script><script src="install.js"></script></body></html>
+</script><script src="vendor/tesseract/tesseract.min.js?v=20261202.8"></script><script src="browser-ocr.js?v=20261202.8"></script><script src="parser.js?v=20261202.8"></script><script src="paste.js?v=20261202.8"></script><script src="install.js?v=20261202.8"></script></body></html>

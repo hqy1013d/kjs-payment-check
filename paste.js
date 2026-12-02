@@ -1,7 +1,7 @@
 const groupNames={regular:'常规平台',jd:'京东','1688':'1688',full:'小红书 / 淘宝代付'};
 let imageURL=null, imageTask=0;
 function quickCheck(){
- const result=$('pasteResult');result.replaceChildren();result.className='status';
+ const result=$('pasteResult');delete result.dataset.ocrPending;result.replaceChildren();result.className='status';
  const node=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e};
  const add=text=>result.append(node('p',text));
  const heading=(title,subtitle)=>{result.append(node('h3',title,'result-title'));if(subtitle)result.append(node('p',subtitle,'result-subtitle'))};
@@ -38,7 +38,7 @@ function quickCheck(){
 async function recognizeImage(file){
  const task=++imageTask;
  if(imageURL)URL.revokeObjectURL(imageURL);imageURL=URL.createObjectURL(file);$('imagePreview').src=imageURL;$('imagePreview').hidden=false;
- $('pasteText').value='';$('pasteResult').className='status';$('pasteResult').textContent='正在识别截图…';
+ $('pasteText').value='';$('pasteResult').dataset.ocrPending='true';$('pasteResult').className='status';$('pasteResult').textContent='正在连接截图识别组件…';
  if(location.protocol==='file:'){$('pasteResult').textContent='请通过共享网址或已安装的桌面应用打开后识别截图。';return}
  try{
   if(file.size>15*1024*1024)throw Error('截图须小于15MB。');
@@ -46,6 +46,7 @@ async function recognizeImage(file){
   if(!text?.trim())throw Error('截图中未识别到文字，请更换清晰截图或输入文字。');
   $('pasteText').value=text;$('ocrHint').textContent='截图文字已在本机提取，可直接修正。请检查版本、时长、金额与原图一致。';quickCheck();
  }catch(error){if(task!==imageTask)return;$('ocrHint').textContent='截图识别已停止；重新粘贴或上传即可重试，也可直接粘贴文字。';$('pasteResult').className='status bad';$('pasteResult').textContent='截图识别未完成：'+error.message+'。可改为粘贴文字，或更换清晰截图。'}
+ finally{if(task===imageTask)delete $('pasteResult').dataset.ocrPending;}
 }
 $('checkPaste').onclick=quickCheck;
 $('pasteText').addEventListener('input',()=>{imageTask++;cancelOCR();quickCheck()});

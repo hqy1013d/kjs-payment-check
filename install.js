@@ -13,7 +13,7 @@ installButton.onclick = async () => {
 };
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; });
 window.addEventListener('appinstalled', () => { installStatus.textContent = '已安装到本机。可从应用列表启动；如需断网识别截图，请点击“准备离线使用”。'; });
-const workerReady = 'serviceWorker' in navigator ? navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready) : Promise.reject(new Error('当前浏览器不支持离线安装，请使用Chrome或Edge。'));
+const workerReady = 'serviceWorker' in navigator ? navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready) : Promise.reject(new Error('当前浏览器不支持离线安装，请使用Chrome或Edge。'));
 workerReady.catch(error => { installStatus.textContent = error.message; });
 offlineButton.onclick = async () => {
   offlineButton.disabled = true;
