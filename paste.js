@@ -45,14 +45,14 @@ async function recognizeImage(file){
   const text=await recognizeLocally(file);if(task!==imageTask)return;
   if(!text?.trim())throw Error('截图中未识别到文字，请更换清晰截图或输入文字。');
   $('pasteText').value=text;$('ocrHint').textContent='截图文字已在本机提取，可直接修正。请检查版本、时长、金额与原图一致。';quickCheck();
- }catch(error){if(task!==imageTask)return;$('pasteResult').className='status bad';$('pasteResult').textContent='截图识别未完成：'+error.message+'。可改为粘贴文字，或更换清晰截图。'}
+ }catch(error){if(task!==imageTask)return;$('ocrHint').textContent='截图识别已停止；重新粘贴或上传即可重试，也可直接粘贴文字。';$('pasteResult').className='status bad';$('pasteResult').textContent='截图识别未完成：'+error.message+'。可改为粘贴文字，或更换清晰截图。'}
 }
 $('checkPaste').onclick=quickCheck;
-$('pasteText').addEventListener('input',()=>{imageTask++;quickCheck()});
+$('pasteText').addEventListener('input',()=>{imageTask++;cancelOCR();quickCheck()});
 $('pasteGroup').addEventListener('change',quickCheck);
 $('pastePlan').addEventListener('change',quickCheck);
 $('paymentScope').addEventListener('change',quickCheck);
-$('clearPaste').onclick=()=>{imageTask++;$('pasteText').value='';$('pasteGroup').value='regular';$('pastePlan').value='upgrade';$('paymentScope').value='offline';$('paymentScopeLabel').hidden=true;$('typeHint').textContent='临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。';$('imageFile').value='';$('imagePreview').hidden=true;if(imageURL)URL.revokeObjectURL(imageURL);imageURL=null;quickCheck();$('pasteText').focus()};
+$('clearPaste').onclick=()=>{imageTask++;cancelOCR();$('ocrHint').textContent='可重新粘贴文字或截图。';$('pasteText').value='';$('pasteGroup').value='regular';$('pastePlan').value='upgrade';$('paymentScope').value='offline';$('paymentScopeLabel').hidden=true;$('typeHint').textContent='临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。';$('imageFile').value='';$('imagePreview').hidden=true;if(imageURL)URL.revokeObjectURL(imageURL);imageURL=null;quickCheck();$('pasteText').focus()};
 $('pasteZone').addEventListener('paste',event=>{const image=[...event.clipboardData.items].find(item=>item.type.startsWith('image/'));if(image){event.preventDefault();recognizeImage(image.getAsFile())}});
 $('imageFile').addEventListener('change',()=>{if($('imageFile').files[0])recognizeImage($('imageFile').files[0])});
 if(location.protocol!=='file:')$('ocrHint').textContent='截图在当前设备的浏览器中识别，不上传服务器。Mac可按⌘V，Windows可按Ctrl+V粘贴截图。';
