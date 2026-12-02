@@ -18,21 +18,39 @@ function ocrDeadline(session, operation, ms, message) {
   ]).finally(() => clearTimeout(timer));
 }
 async function loadOCRLanguage(session, code, label) {
-  const url = new URL(`vendor/languages/${code}.traineddata.gz`, location.href);
+  const sources = [
+    new URL(`vendor/languages/${code}.traineddata.gz`, location.href).href,
+    `https://tessdata.projectnaptha.com/4.0.0/${code}.traineddata.gz`
+  ];
+  let lastError;
+  for (let attempt = 0; attempt < sources.length; attempt++) {
+    if (session.closed) throw new Error('本次截图识别已取消');
+    try { return await downloadOCRLanguage(session, sources[attempt], code, label, attempt); }
+    catch (error) { lastError = error; }
+  }
+  throw lastError;
+}
+async function downloadOCRLanguage(session, url, code, label, attempt) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  session.controller.signal.addEventListener('abort', abort, { once: true });
+  if (session.controller.signal.aborted) abort();
   let idleTimer;
   const resetIdle = () => {
     clearTimeout(idleTimer);
-    idleTimer = setTimeout(() => session.controller.abort(), 30000);
+    idleTimer = setTimeout(abort, 45000);
   };
+  const totalTimer = setTimeout(abort, 120000);
   resetIdle();
   try {
-    const response = await fetch(url, { signal: session.controller.signal });
+    if (!session.closed) ocrHint(`${attempt ? '主站下载未完成，已切换备用下载源。' : ''}正在连接${label}模型下载，请稍等…`);
+    const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) throw new Error(`${label}模型下载失败（HTTP ${response.status}）`);
     const total = Number(response.headers.get('content-length'));
     const chunks = [];
     let size = 0;
     const progress = () => {
-      if (!session.closed) ocrHint(`正在下载${label}识别模型：${(size / 1048576).toFixed(1)}${total ? ' / ' + (total / 1048576).toFixed(1) : ''} MB；首次使用请保持页面打开…`);
+      if (!session.closed) ocrHint(`${attempt ? '已切换备用下载源，' : ''}正在下载${label}识别模型：${(size / 1048576).toFixed(1)}${total ? ' / ' + (total / 1048576).toFixed(1) : ''} MB；首次使用请保持页面打开…`);
     };
     progress();
     if (response.body) {
@@ -52,9 +70,12 @@ async function loadOCRLanguage(session, code, label) {
     if (!size) throw new Error(`${label}识别模型为空`);
     return { code, data };
   } catch (error) {
-    if (error.name === 'AbortError') throw new Error('识别模型下载中断或超过30秒没有响应，请检查网络后重新粘贴截图');
+    if (error.name === 'AbortError') throw new Error(`${label}识别模型下载中断或超时，主站和备用下载源均未能完成加载；请检查网络后重试，也可粘贴文字核对`);
     throw error;
-  } finally { clearTimeout(idleTimer); }
+  } finally {
+    clearTimeout(idleTimer); clearTimeout(totalTimer);
+    session.controller.signal.removeEventListener('abort', abort);
+  }
 }
 function getOCRSession() {
   if (ocrSession) return ocrSession;
@@ -85,7 +106,7 @@ function getOCRSession() {
       if (session.closed) { void worker.terminate().catch(() => {}); throw new Error('本次截图识别已取消'); }
       return worker;
     }), 90000, '识别引擎启动超过90秒，请重新粘贴截图重试');
-  })(), 240000, '识别组件加载超过4分钟，请检查网络后重新粘贴截图');
+  })(), 480000, '识别组件加载超过8分钟，请检查网络后重新粘贴截图');
   return session;
 }
 async function prepareScreenshot(file) {

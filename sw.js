@@ -1,4 +1,4 @@
-const VERSION = 'kjs-payment-v6';
+const VERSION = 'kjs-payment-v7';
 const SHELL = ['./', './index.html', './parser.js', './paste.js', './browser-ocr.js', './install.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './offline-assets.json', './vendor/tesseract/tesseract.min.js'];
 self.addEventListener('install', event => event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
