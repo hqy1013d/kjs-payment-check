@@ -1,4 +1,4 @@
-const VERSION = 'kjs-payment-v12';
+const VERSION = 'kjs-payment-v13';
 const OCR_ASSET_CACHE = 'kjs-ocr-assets-tess6-model4-v1';
 const SHELL = ['./', './index.html', './parser.js?v=20261202.9', './paste.js?v=20261202.12', './browser-ocr.js?v=20261202.12', './install.js?v=20261202.9', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './offline-assets.json', './offline-ocr.js?v=20261202.12', './vendor/tesseract/tesseract.min.js?v=20261202.9', './vendor/tesseract/worker.min.js?v=20261202.9'];
 self.addEventListener('install', event => event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting())));
