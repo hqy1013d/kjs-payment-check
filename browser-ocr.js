@@ -22,6 +22,11 @@ function ocrDeadline(session, operation, ms, message) {
   ]).finally(() => clearTimeout(timer));
 }
 async function loadOCRLanguage(session, code, label) {
+  if (typeof readImportedOCRModel === 'function') {
+    const imported = await readImportedOCRModel(code);
+    if (session.closed) throw new Error('本次截图识别已取消');
+    if (imported) { ocrHint(`已读取本机导入的${label}模型，无需下载…`); return imported; }
+  }
   const sources = [
     new URL(`vendor/languages/${code}.traineddata.gz`, location.href).href,
     `https://tessdata.projectnaptha.com/4.0.0/${code}.traineddata.gz`
@@ -95,7 +100,7 @@ function getOCRSession() {
     if (session.closed) throw new Error('本次截图识别已取消');
     ocrHint('模型下载完成，正在启动本机识别引擎…');
     return ocrDeadline(session, Tesseract.createWorker(langs, 1, {
-      workerPath: new URL('vendor/tesseract/worker.min.js?v=20261202.8', location.href).href,
+      workerPath: new URL('vendor/tesseract/worker.min.js?v=20261202.9', location.href).href,
       corePath: new URL('vendor/core/', location.href).href,
       workerBlobURL: false,
       cacheMethod: 'none',
