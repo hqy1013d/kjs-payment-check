@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),{parseText}=require('../parser.js');
+for(const service of ['临时单量升级','临时单蛇升级','临时胆量升级','临时升级']){
+ const p=parseText(`652283582 独驰服饰旋舰店 ” ${service} <300 2026-12-03 65天 2026-12-03 | 2027-02-05 60.00 | 60.00 100单升级300单，2个月，60元`,{plan:'upgrade'});
+ assert.equal(p.shopName,'独驰服饰旗舰店');assert.equal(p.amount,60);assert.equal(p.months,2);assert.equal(p.warnings.length,0);
+}
+assert.equal(parseText('店铺名：独驰服饰旗舰店 (652283582)\n100单升级300单2个月60元').shopName,'独驰服饰旗舰店');
+assert.equal(parseText('店铺：独驰服饰旗舰店 ” 临时单蛇升级 <300\n100单升级300单2个月60元').shopName,'独驰服饰旗舰店');
+assert.equal(parseText('66d990f502383e001536b6bd TXBX旗舰店 软件线下订购（小红书）300单一季度229元').shopName,'TXBX旗舰店');
+assert.equal(parseText('12345678 FDR旗舰店 软件订购/定制 300单一年9折216元').shopName,'FDR旗舰店');
+assert.equal(parseText('店铺名：旋风服饰专卖店\n100单升级300单1个月30元').shopName,'旋风服饰专卖店');
+console.log('PASS OCR service boundaries, trailing quotes, common suffix typo, labeled shops, hex IDs and unchanged store-name prefixes');

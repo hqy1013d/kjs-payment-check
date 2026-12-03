@@ -23,7 +23,7 @@ function quickCheck(){
  if(override&&parsed.group&&override!==parsed.group)parsed.warnings.push('补选平台与文字中的平台不一致，请先核实。');
  const group=override||parsed.group;
  const context=()=>{
-  if(parsed.shopName){const shop=node('div',undefined,'result-shop');shop.append(node('strong',parsed.shopName));result.append(shop)}
+  if(parsed.shopName){const shop=node('div',undefined,'result-shop');shop.append(node('strong','店铺名：'+parsed.shopName));result.append(shop)}
   const meta=node('div',undefined,'result-meta');
   for(const text of [selectedType==='upgrade'?'临时升级':selectedType==='full'?'小红书线下订购':selectedType==='multi'?'多店优惠':'大单线下优惠',parsed.after?(parsed.before?parsed.before+' → ':'')+parsed.after:null,parsed.months?parsed.months+'个月':null,group?groupNames[group]:null,parsed.discount?discountText(parsed.discount):null,parsed.mode==='order'?($('paymentScope').value==='offline'?'仅线下支付':'含基础版总额'):null])if(text)meta.append(node('span',text));result.append(meta);
  };

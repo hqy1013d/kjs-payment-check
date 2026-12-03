@@ -7,15 +7,16 @@ function parseText(raw,options={}){
   if((Number.isInteger(a)&&Math.floor(b+1e-8)===a)||(Number.isInteger(b)&&Math.floor(a+1e-8)===b)){roundingPairs.push([a,b]);return;}
   warnings.push(message);
  };
+ function cleanShopName(value){return value.split(/(?:软件(?:线下)?订购(?:\s*[/／]\s*定制)?|临时(?:单.{0,2}|胆量)?升级|服务类型\s*[:：]?|充值版本\s*[:：]?|\s+\d{4}-\d{2}-\d{2})/)[0].replace(/[\s"'“”「」]+$/g,'').replace(/\s*\([a-fA-F0-9]+\)\s*$/,'').trim().replace(/(?:旗艦|旋舰|旋艦)店$/,'旗舰店');}
  const shopMatch=text.match(/(?:^|\n)[ \t]*(?:店铺名称|店铺名|店铺)(?![ \t]*ID)[ \t]*[:：]?[ \t]*(?:\r?\n[ \t]*)?([^\r\n]+)/i);
  const shopLine=shopMatch?shopMatch[1].trim():'';
  const validShop=shopLine&&!/^(?:店铺ID|版本|过期日期|服务类型|充值版本|生效日期|到期日期|应付金额|实付金额|备注)\s*[:：]?/i.test(shopLine);
  const trailingId=validShop?shopLine.match(/\s*\((\d+)\)\s*$/):null;
  const explicitId=text.match(/(?:^|\n)[ \t]*店铺\s*ID[ \t]*[:：]?[ \t]*(?:\r?\n[ \t]*)?(\d+)/i);
- let shopName=validShop?shopLine.replace(/\s*\(\d+\)\s*$/,'').trim():null;
+ let shopName=validShop?cleanShopName(shopLine):null;
  let shopId=explicitId?explicitId[1]:trailingId?trailingId[1]:null;
  const tableShop=text.match(/(?:^|\n)[ \t]*([a-fA-F0-9]{8,}|\d{5,})[ \t]+([^\r\n\t]+)/);
- if(!shopName&&tableShop){shopName=tableShop[2].split(/(?:\s*软件(?:线下)?订购|\s*临时单量|\s+\d{4}-\d{2}-\d{2})/)[0].trim();shopId=shopId||tableShop[1]}
+ if(!shopName&&tableShop){shopName=cleanShopName(tableShop[2]);shopId=shopId||tableShop[1]}
  const group=/小红书/.test(text)?'full':/淘宝代付/.test(text)?'taobaopay':/(?<!\d)1688(?!\d)/.test(text)?'1688':/京东/.test(text)?'jd':/常规|淘宝|拼多多|抖店|快手|微信/.test(text)?'regular':null;
  const differenceExpression=text.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
  const fullExpression=group==='full'?text.match(/(?<![\d.])(\d+(?:\.\d+)?)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/):null;
