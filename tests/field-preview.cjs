@@ -1,0 +1,22 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+class Node{constructor(){this.children=[];this.value='';this.dataset={};this.events={};this.hidden=false;}set textContent(v){this.text=String(v);this.children=[];}get textContent(){return(this.text||'')+this.children.map(n=>n.textContent).join(' ')}get childNodes(){return this.children;}replaceChildren(...nodes){this.text='';this.children=nodes;}append(...nodes){this.children.push(...nodes);}addEventListener(name,fn){this.events[name]=fn;}focus(){}}
+const nodes={},get=id=>nodes[id]||(nodes[id]=new Node());
+const html=fs.readFileSync('preview-fields/index.html','utf8');get('pricing-data').textContent=html.match(/<script id="pricing-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
+const ctx=vm.createContext({document:{getElementById:get,createElement:()=>new Node()},location:{protocol:'https:'},cancelOCR(){},URL:{revokeObjectURL(){}}});
+vm.runInContext(fs.readFileSync('preview-fields/parser.js','utf8'),ctx);
+vm.runInContext(html.slice(html.indexOf('const DATA='),html.indexOf("for(const id of ['before','after'])")),ctx);
+vm.runInContext(fs.readFileSync('preview-fields/fields.js','utf8'),ctx);
+vm.runInContext(fs.readFileSync('preview-fields/paste.js','utf8'),ctx);
+get('pasteGroup').value='regular';get('pastePlan').value='upgrade';get('paymentScope').value='offline';
+get('pasteText').value='100单升级300单1个月90';ctx.quickCheck();assert.match(get('pasteResult').textContent,/金额有误/);assert.equal(get('fieldAmount').value,90);assert.match(get('amountSource').textContent,/备注/);
+get('fieldAmount').value='30';get('fieldAmount').events.input();assert.match(get('pasteResult').textContent,/等待/);get('applyFields').onclick();assert.match(get('pasteResult').textContent,/金额正确/);assert.match(get('pasteResult').textContent,/人工确认/);assert.equal(get('pasteText').value,'100单升级300单1个月90');
+get('restoreFields').onclick();assert.match(get('pasteResult').textContent,/金额有误/);assert.equal(get('fieldAmount').value,90);
+get('pasteText').value='软件线下订购（小红书）229.00 | 229.00 300单一季度';ctx.autoSelectCheckType();ctx.quickCheck();assert.equal(get('fieldAmount').value,229);assert.match(get('amountSource').textContent,/第2列/);assert.match(get('pasteResult').textContent,/金额正确/);assert.doesNotMatch(get('pasteResult').textContent,/人工确认/);
+get('pasteText').value='软件线下订购（小红书）229.00 | 230.00 300单一季度';ctx.quickCheck();assert.match(get('pasteResult').textContent,/暂无法核对/);get('fieldAmount').value='229';get('applyFields').onclick();assert.match(get('pasteResult').textContent,/金额正确/);assert.match(get('fieldWarnings').textContent,/两列/);assert.match(get('pasteResult').textContent,/人工确认/);
+get('fieldMonths').value='13';get('fieldMonths').events.input();get('applyFields').onclick();assert.match(get('fieldFeedback').textContent,/1至12/);assert.doesNotMatch(get('pasteResult').textContent,/金额正确/);
+const parse=ctx.parseText;
+assert.equal(parse('实付金额：30\n100单升级300单1个月30元').amountSource,'实付金额');
+assert.equal(parse('100单升级300单1个月80-50=30').amountSource,'升级算式结果');
+assert.equal(parse('软件线下订购（小红书）100单1年85折389*0.85=330').amountSource,'备注算式结果');
+assert.ok(html.includes('<base href="../">'));assert.ok(html.includes('preview-fields/fields.js?v=P1'));
+console.log('PASS editable fields, source evidence, manual apply/restore, stale-edit isolation, conflict audit, invalid-value rejection and preview asset paths');

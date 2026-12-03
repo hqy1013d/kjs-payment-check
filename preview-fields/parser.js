@@ -1,0 +1,95 @@
+(function(root){
+function parseText(raw,options={}){
+ const text=raw.normalize('NFKC').replace(/([\u3400-\u9fff])[ \t]+(?=[\u3400-\u9fff])/g,'$1').replace(/(?<![\d,])\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![\d,])/g,value=>value.replace(/,/g,'')).replace(/[≤≦]/g,'');
+ const warnings=[], missing=[], roundingPairs=[];
+ const checkAmounts=(a,b,message)=>{
+  if(a===b)return;
+  if((Number.isInteger(a)&&Math.floor(b+1e-8)===a)||(Number.isInteger(b)&&Math.floor(a+1e-8)===b)){roundingPairs.push([a,b]);return;}
+  warnings.push(message);
+ };
+ const shopMatch=text.match(/(?:^|\n)[ \t]*(?:店铺名称|店铺名|店铺)(?![ \t]*ID)[ \t]*[:：]?[ \t]*(?:\r?\n[ \t]*)?([^\r\n]+)/i);
+ const shopLine=shopMatch?shopMatch[1].trim():'';
+ const validShop=shopLine&&!/^(?:店铺ID|版本|过期日期|服务类型|充值版本|生效日期|到期日期|应付金额|实付金额|备注)\s*[:：]?/i.test(shopLine);
+ const trailingId=validShop?shopLine.match(/\s*\((\d+)\)\s*$/):null;
+ const explicitId=text.match(/(?:^|\n)[ \t]*店铺\s*ID[ \t]*[:：]?[ \t]*(?:\r?\n[ \t]*)?(\d+)/i);
+ let shopName=validShop?shopLine.replace(/\s*\(\d+\)\s*$/,'').trim():null;
+ let shopId=explicitId?explicitId[1]:trailingId?trailingId[1]:null;
+ const tableShop=text.match(/(?:^|\n)[ \t]*([a-fA-F0-9]{8,}|\d{5,})[ \t]+([^\r\n\t]+)/);
+ if(!shopName&&tableShop){shopName=tableShop[2].split(/(?:\s*软件(?:线下)?订购|\s*临时单量|\s+\d{4}-\d{2}-\d{2})/)[0].trim();shopId=shopId||tableShop[1]}
+ const group=/小红书/.test(text)?'full':/淘宝代付/.test(text)?'taobaopay':/(?<!\d)1688(?!\d)/.test(text)?'1688':/京东/.test(text)?'jd':/常规|淘宝|拼多多|抖店|快手|微信/.test(text)?'regular':null;
+ const differenceExpression=text.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
+ const fullExpression=group==='full'?text.match(/(?<![\d.])(\d+(?:\.\d+)?)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/):null;
+ const expression=differenceExpression||(fullExpression?Object.assign([fullExpression[0],fullExpression[1],'0',fullExpression[2],fullExpression[3]],{index:fullExpression.index}):null);
+ const formula=expression?{original:+expression[1],base:+expression[2],discount:+expression[3],amount:expression[4]===undefined?null:+expression[4]}:null;
+ const detectedMode=/升级/.test(text)?'upgrade':/订购|续订|新订/.test(text)||formula?'order':null;
+ const selectedMode=options.plan==='upgrade'?'upgrade':['multi','bulk','full'].includes(options.plan)?'order':null;
+ const mode=selectedMode||detectedMode;
+ if(selectedMode&&detectedMode&&selectedMode!==detectedMode)warnings.push('所选核对类型与文字业务类型不一致，请切换核对类型或修正文字。');
+ let before=null,after=null;
+ const up=text.match(/(\d+)\s*单?\s*(?:临时)?升级\s*(?:到|至|为|成)?\s*(\d+)\s*单?/);
+ if(up){before=up[1]+'单';after=up[2]+'单'}
+ if(!before){const b=text.match(/升级前(?:版本)?\s*[:：]?\s*(\d+)\s*单?/);if(b)before=b[1]+'单'}
+ if(!after){const a=text.match(/(?:升级后(?:版本)?|充值版本|订购(?:版本)?|续订(?:版本)?|新订(?:版本)?)\s*[:：]?\s*(\d+)\s*单?/);if(a)after=a[1]+'单'}
+ if(!after&&mode==='order'){const a=text.match(/(?:日均\s*)?(\d+)\s*单/);if(a)after=a[1]+'单'}
+ // 充值页面的“当前版本”可能已被充值覆盖；不将其推断为升级前版本。
+ const spans=[...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:个)?月|半年|一年|(?<!\d)(\d{1,2})\s*年(?![-/.])|([1-4一二三四])(?:个)?季度|一季/g)].map(m=>m[0]==='半年'?6:m[0]==='一年'?12:m[0]==='一季'?3:m[3]?(Number(m[3])||'一二三四'.indexOf(m[3])+1)*3:m[2]?+m[2]*12:+m[1]);
+ let months=spans[0]||null;if(new Set(spans).size>1)warnings.push('文字中有多个不同时长，请核实。');
+ const dateAt=label=>{const m=text.match(new RegExp(label+'\\s*[:：]?\\s*(\\d{4})[-/.年](\\d{1,2})[-/.月](\\d{1,2})'));if(!m)return null;const a=m.slice(1).map(Number),d=new Date(Date.UTC(a[0],a[1]-1,a[2]));return d.getUTCFullYear()===a[0]&&d.getUTCMonth()===a[1]-1&&d.getUTCDate()===a[2]?a:null};
+ const start=dateAt('生效日期'),end=dateAt('到期日期');
+ if(start&&end){const span=(end[0]-start[0])*12+end[1]-start[1];if(span>0&&start[2]===end[2]){if(months&&months!==span)warnings.push(`备注时长${months}个月，与生效至到期日期${span}个月不一致。`);else months=span}else warnings.push('生效与到期日期不是正向的整月周期，暂不能自动按月核对。')}
+ const labeledAmount=label=>{const m=text.match(new RegExp(label+'\\s*[:：]?\\s*[¥￥]?\\s*(-?\\d+(?:\\.\\d+)?)'));return m?Number(m[1]):null};
+ const amountCandidates=[];let amountSource='未识别到金额';
+ for(const label of ['实付金额','应付金额']){const value=labeledAmount(label);if(value!==null)amountCandidates.push({label,value,evidence:label});}
+ let amount=labeledAmount('实付金额');if(amount!==null)amountSource='实付金额';if(amount===null){amount=labeledAmount('应付金额');if(amount!==null)amountSource='应付金额';}
+ const upgradeEquation=mode==='upgrade'?text.slice(up?up.index:0).match(/(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/):null;
+ const prefixEnd=formula?expression.index:up?up.index:null;
+ const tableRegion=prefixEnd!==null?text.slice(0,prefixEnd):text;
+ const tablePairs=[...tableRegion.matchAll(/(?<![\d./-])(\d+(?:\.\d{1,2})?)\s*[|｜Il]\s*(\d+(?:\.\d{1,2})?)(?![\d./-])|(?<![\d.])(\d+\.\d{2})\s+(\d+\.\d{2})(?!\d)/g)];
+ if(tablePairs.length===1){
+  const values=tablePairs[0].slice(1).filter(value=>value!==undefined).map(Number);
+  checkAmounts(values[0],values[1],'表格两列支付金额不一致，请核实。');
+  if(amount!==null)checkAmounts(amount,values[1],'表格支付金额与标注的付款金额不一致。');
+  amountCandidates.push({label:'表格支付金额（第1列）',value:values[0],evidence:tablePairs[0][0]},{label:'表格支付金额（第2列）',value:values[1],evidence:tablePairs[0][0]});
+  if(amount===null){amount=values[1];amountSource='表格支付金额（第2列）';}
+ }
+ if(formula&&formula.amount!==null){amountCandidates.push({label:'备注算式结果',value:formula.amount,evidence:expression[0]});if(amount===null){amount=formula.amount;amountSource='备注算式结果';}}
+ if(upgradeEquation){
+  const equationAmount=+upgradeEquation[3];
+  if(amount!==null)checkAmounts(amount,equationAmount,`表单金额${amount}元与升级算式结果${equationAmount}元不一致。`);
+  amountCandidates.push({label:'升级算式结果',value:equationAmount,evidence:upgradeEquation[0]});
+  if(amount===null){amount=equationAmount;amountSource='升级算式结果';}
+ }
+ const due=labeledAmount('应付金额'),paid=labeledAmount('实付金额');
+ if(due!==null&&paid!==null)checkAmounts(due,paid,`应付${due}元与实付${paid}元不一致。`);
+ // 时长后的数字若紧接“折”，属于折扣；同时禁止回退截取95或8.5的一部分。
+ const tail=text.match(/(?:\d+(?:\.\d+)?\s*(?:个)?月|半年|一年|\d+\s*年)\s*(?:[,，;；。\s]|共|金额|费用|应付|实付|支付|收款|为|是|[:：]|[¥￥])*\s*(-?\d+(?:\.\d+)?)(?![\d.]|\s*(?:折|(?:个\s*)?月|年|天|单)|\s*[-−–+*/×÷=])\s*元?/);
+ const yuan=[...text.matchAll(/(-?\d+(?:\.\d+)?)\s*元/g)];
+ if(yuan.length===1){amountCandidates.push({label:'备注元金额',value:+yuan[0][1],evidence:yuan[0][0]});if(amount===null){amount=+yuan[0][1];amountSource='备注元金额';}else checkAmounts(amount,+yuan[0][1],'表单金额与备注元金额不一致。');}
+ if(tail){amountCandidates.push({label:'时长后的备注金额',value:+tail[1],evidence:tail[0]});if(amount===null){amount=+tail[1];amountSource='时长后的备注金额';}}
+ if(tail&&amount!==null)checkAmounts(+tail[1],amount,`文字金额${tail[1]}元与表单金额${amount}元不一致。`);
+ const d=text.match(/(?<![\d.])(95|92|85|9\.5|9\.2|8\.5|9|8)(?:\s*)折/);const discount=d?(+d[1]>10?+d[1]/100:+d[1]/10):formula?formula.discount:null;
+ let plan=/多店/.test(text)?'multi':/大单/.test(text)?'bulk':/原价|无优惠|不打折/.test(text)?'none':null;
+ if(['multi','bulk'].includes(options.plan)){if(plan&&plan!==options.plan)warnings.push('选择的优惠方案与文字不一致。');plan=options.plan}
+ if(!plan&&formula)plan='formula';
+ if(formula&&d&&Math.abs(discount-formula.discount)>1e-8)warnings.push('文字折扣与备注算式折扣不一致。');
+ if(formula&&amount!==null&&formula.amount!==null)checkAmounts(amount,formula.amount,'表单金额与备注算式结果不一致。');
+ if(mode==='order'&&!plan&&!discount)plan='none';
+ if(mode==='order'&&group==='full'&&discount){if(!plan)plan='fullDiscount';if(months!==12)warnings.push('小红书订购优惠仅支持12个月，请确认周期或取消折扣。');}
+ if(mode==='order'&&discount&&!plan)missing.push('优惠类型（多店或大单）');
+ if(mode==='order'&&plan!=='none'&&!discount)missing.push('折扣');
+ if(mode==='upgrade'&&discount)warnings.push('升级文字包含折扣，原表升级公式未规定折扣处理，需人工确认。');
+ if(!mode)missing.push('业务类型（升级或订购）');
+ if(mode==='upgrade'&&!before)missing.push('升级前版本');
+ if(!after)missing.push(mode==='order'?'订购版本':'升级后版本');
+ if(!months)missing.push('时长');else if(!Number.isInteger(months)||months<1||months>12)warnings.push('时长须为1至12个月。');
+ if(amount===null)missing.push('待核对金额');else if(amount<0||Math.abs(amount*100-Math.round(amount*100))>1e-6)warnings.push('金额须为非负数，最多两位小数。');
+ return {mode,group,before,after,months,amount,plan,discount,missing,warnings,start,end,shopName,shopId,formula,roundingPairs,amountSource,amountCandidates};
+}
+function detectCheckType(raw){
+ const parsed=parseText(raw);
+ if(parsed.mode==='upgrade')return 'upgrade';
+ if(parsed.mode==='order')return parsed.group==='full'?'full':'bulk';
+ return null;
+}
+if(typeof module!=='undefined')module.exports={parseText,detectCheckType};else {root.parseText=parseText;root.detectCheckType=detectCheckType;}
+})(globalThis);
