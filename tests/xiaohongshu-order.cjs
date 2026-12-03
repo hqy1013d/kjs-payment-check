@@ -22,4 +22,13 @@ for(const id of ['pasteGroup','group']){
 }
 const pay={mode:'order',after:'2000单',months:12,plan:'bulk',discount:0.9,paymentScope:'offline'};
 assert.equal(ctx.quote({...pay,group:'taobaopay'}).total,ctx.quote({...pay,group:'full'}).total);
+const discounted='68e3980cf00d4a0015921425 莱事达厨房用具旗舰店 软件线下订购（小红书） ≤100 2026-11-25 343天 2026-11-25 | 2027-11-03 330.00 | 330.00 100单1年85折389*0.85=330';
+const dp=parseText(discounted,{plan:'full'});assert.equal(dp.discount,0.85);assert.equal(dp.months,12);assert.equal(dp.formula.base,0);assert.equal(dp.warnings.length,0);assert.equal(dp.missing.length,0);
+const dq=ctx.quote({...dp,paymentScope:'offline'});assert.equal(dq.total,330);assert.equal(ctx.compareAmount(dq,330).valid,true);assert.equal(ctx.compareAmount(dq,330.65).valid,true);assert.equal(ctx.compareAmount(dq,300).valid,false);
+for(const text of ['100单1年85折330元','100单12个月8.5折330元']){
+ const parsed=parseText('软件线下订购（小红书） '+text,{plan:'full'});assert.equal(parsed.discount,0.85);assert.equal(parsed.missing.length,0);assert.equal(parsed.warnings.length,0);assert.equal(ctx.quote({...parsed,paymentScope:'offline'}).total,330);
+}
+assert.ok(parseText('软件线下订购（小红书）100单3个月85折118元',{plan:'full'}).warnings.some(w=>w.includes('12个月')));
+assert.ok(parseText(discounted.replace('85折','9折'),{plan:'full'}).warnings.some(w=>w.includes('折扣不一致')));
+console.log('PASS Xiaohongshu annual discount: 85折, 8.5折, full-price equation, truncation, wrong amount and invalid duration');
 console.log('PASS Xiaohongshu row, hex shop ID, full offline amount 139, all 12 durations, regular-order bulk default retained');

@@ -15,7 +15,7 @@ function quickCheck(){
  const selectedType=$('pastePlan').value;
  $('paymentScopeLabel').hidden=['upgrade','full'].includes(selectedType);
  $('typeHint').textContent=selectedType==='upgrade'?'临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。':selectedType==='multi'?'多店优惠：仅查“多店优惠”价目表（1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。':'大单线下优惠：仅查“大单线下优惠”价目表（半年 / 1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。';
- if(selectedType==='full')$('typeHint').textContent='小红书线下订购：按版本和1至12个月价目表核对全额，不扣除线上基础版费用。';
+ if(selectedType==='full')$('typeHint').textContent='小红书线下订购：1至12个月按全额核对；12个月可按备注折扣核对全额优惠，不扣除线上基础版费用。';
  if(selectedType==='order')$('typeHint').textContent='已识别为软件订购/定制；请根据实际优惠资格选择多店优惠或大单线下优惠。';
  if(!$('pasteText').value.trim()){heading('等待核对','粘贴一段报价或截图，即可查看应收金额和差额。');return}
  if(selectedType==='order'){result.className='status pending';heading('已识别：软件订购/定制','截图已自动切换为订购业务。备注未注明多店还是大单优惠，请在“核对类型”中选择实际优惠方案后核对。');return}

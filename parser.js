@@ -17,7 +17,9 @@ function parseText(raw,options={}){
  const tableShop=text.match(/(?:^|\n)[ \t]*([a-fA-F0-9]{8,}|\d{5,})[ \t]+([^\r\n\t]+)/);
  if(!shopName&&tableShop){shopName=tableShop[2].split(/(?:\s*软件(?:线下)?订购|\s*临时单量|\s+\d{4}-\d{2}-\d{2})/)[0].trim();shopId=shopId||tableShop[1]}
  const group=/小红书/.test(text)?'full':/淘宝代付/.test(text)?'taobaopay':/(?<!\d)1688(?!\d)/.test(text)?'1688':/京东/.test(text)?'jd':/常规|淘宝|拼多多|抖店|快手|微信/.test(text)?'regular':null;
- const expression=text.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
+ const differenceExpression=text.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
+ const fullExpression=group==='full'?text.match(/(?<![\d.])(\d+(?:\.\d+)?)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/):null;
+ const expression=differenceExpression||(fullExpression?Object.assign([fullExpression[0],fullExpression[1],'0',fullExpression[2],fullExpression[3]],{index:fullExpression.index}):null);
  const formula=expression?{original:+expression[1],base:+expression[2],discount:+expression[3],amount:expression[4]===undefined?null:+expression[4]}:null;
  const detectedMode=/升级/.test(text)?'upgrade':/订购|续订|新订/.test(text)||formula?'order':null;
  const selectedMode=options.plan==='upgrade'?'upgrade':['multi','bulk','full'].includes(options.plan)?'order':null;
@@ -60,13 +62,14 @@ function parseText(raw,options={}){
  if(amount===null&&tail)amount=+tail[1];
  if(amount===null){const yuan=[...text.matchAll(/(-?\d+(?:\.\d+)?)\s*元/g)];if(yuan.length===1)amount=+yuan[0][1]}
  if(tail&&amount!==null)checkAmounts(+tail[1],amount,`文字金额${tail[1]}元与表单金额${amount}元不一致。`);
- const d=text.match(/(95|92|85|9|8)(?:\s*)折/);const discount=d?(+d[1]>10?+d[1]/100:+d[1]/10):formula?formula.discount:null;
+ const d=text.match(/(?<![\d.])(95|92|85|9\.5|9\.2|8\.5|9|8)(?:\s*)折/);const discount=d?(+d[1]>10?+d[1]/100:+d[1]/10):formula?formula.discount:null;
  let plan=/多店/.test(text)?'multi':/大单/.test(text)?'bulk':/原价|无优惠|不打折/.test(text)?'none':null;
  if(['multi','bulk'].includes(options.plan)){if(plan&&plan!==options.plan)warnings.push('选择的优惠方案与文字不一致。');plan=options.plan}
  if(!plan&&formula)plan='formula';
  if(formula&&d&&Math.abs(discount-formula.discount)>1e-8)warnings.push('文字折扣与备注算式折扣不一致。');
  if(formula&&amount!==null&&formula.amount!==null)checkAmounts(amount,formula.amount,'表单金额与备注算式结果不一致。');
  if(mode==='order'&&!plan&&!discount)plan='none';
+ if(mode==='order'&&group==='full'&&discount){if(!plan)plan='fullDiscount';if(months!==12)warnings.push('小红书订购优惠仅支持12个月，请确认周期或取消折扣。');}
  if(mode==='order'&&discount&&!plan)missing.push('优惠类型（多店或大单）');
  if(mode==='order'&&plan!=='none'&&!discount)missing.push('折扣');
  if(mode==='upgrade'&&discount)warnings.push('升级文字包含折扣，原表升级公式未规定折扣处理，需人工确认。');
