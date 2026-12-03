@@ -17,6 +17,20 @@ function parseText(raw,options={}){
  let shopId=explicitId?explicitId[1]:trailingId?trailingId[1]:null;
  const tableShop=text.match(/(?:^|\n)[ \t]*([a-fA-F0-9]{8,}|\d{5,})[ \t]+([^\r\n\t]+)/);
  if(!shopName&&tableShop){shopName=cleanShopName(tableShop[2]);shopId=shopId||tableShop[1]}
+ // Cropped rows may have no complete shop ID. Use the name immediately before
+ // an explicit service type, without treating a truncated ID as a real ID.
+ if(!shopName){
+  const lines=text.split(/\r?\n/),service=/软件(?:线下)?订购|临时(?:单.{0,2}|胆量)?升级/;
+  for(let i=0;i<lines.length;i++){
+   const at=lines[i].search(service);if(at<0)continue;
+   let candidate=(lines[i].slice(0,at).trim()||lines[i-1]||'').trim();
+   const clipped=candidate.match(/(?:^|\s)\d{1,4}[ \t|｜]+(.+)$/);
+   if(clipped)candidate=clipped[1];
+   candidate=cleanShopName(candidate).replace(/^[|｜"“”'\s]+/,'').trim();
+   if(!candidate||candidate.length>80||!/[\u3400-\u9fffA-Za-z]/.test(candidate)||/^(?:名称|服务类型|充值版本|备注|版本|周期|店铺\s*ID|店铺名称|店铺名|应付|实付|生效|到期|过期|图片|\d+\s*(?:单|月|天|个))/.test(candidate)||/\d{4}[-/.]\d/.test(candidate))continue;
+   shopName=candidate;break;
+  }
+ }
  const group=/小红书/.test(text)?'full':/淘宝代付/.test(text)?'taobaopay':/(?<!\d)1688(?!\d)/.test(text)?'1688':/京东/.test(text)?'jd':/常规|淘宝|拼多多|抖店|快手|微信/.test(text)?'regular':null;
  const differenceExpression=text.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
  const fullExpression=group==='full'?text.match(/(?<![\d.])(\d+(?:\.\d+)?)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/):null;

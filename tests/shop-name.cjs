@@ -8,4 +8,11 @@ assert.equal(parseText('店铺：独驰服饰旗舰店 ” 临时单蛇升级 <3
 assert.equal(parseText('66d990f502383e001536b6bd TXBX旗舰店 软件线下订购（小红书）300单一季度229元').shopName,'TXBX旗舰店');
 assert.equal(parseText('12345678 FDR旗舰店 软件订购/定制 300单一年9折216元').shopName,'FDR旗舰店');
 assert.equal(parseText('店铺名：旋风服饰专卖店\n100单升级300单1个月30元').shopName,'旋风服饰专卖店');
+for(const prefix of ['7 河北家装卫浴','河北家装卫浴','名称 服务类型 充值版本 备注 7 河北家装卫浴']){
+ const p=parseText(prefix+' 临时单量升级 ≤300 2026-12-03 32天 2026-12-03 | 2027-01-03 30.00 | 30.00 100单升级300单，1个月，30元');assert.equal(p.shopName,'河北家装卫浴');assert.equal(p.amount,30);assert.equal(p.shopId,null);
+}
+assert.equal(parseText('名称\n7 河北家装卫浴\n临时单量升级 ≤300\n100单升级300单1个月30元').shopName,'河北家装卫浴');
+assert.equal(parseText('名称\n服务类型\n临时单量升级\n100单升级300单1个月30元').shopName,null);
+assert.equal(parseText('100单临时升级300单1个月30元').shopName,null);
+assert.equal(parseText('7号家居 临时单量升级 100单升级300单1个月30元').shopName,'7号家居');
 console.log('PASS OCR service boundaries, trailing quotes, common suffix typo, labeled shops, hex IDs and unchanged store-name prefixes');
