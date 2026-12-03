@@ -32,7 +32,7 @@ function parseText(raw,options={}){
  if(!after){const a=text.match(/(?:升级后(?:版本)?|充值版本|订购(?:版本)?|续订(?:版本)?|新订(?:版本)?)\s*[:：]?\s*(\d+)\s*单?/);if(a)after=a[1]+'单'}
  if(!after&&mode==='order'){const a=text.match(/(?:日均\s*)?(\d+)\s*单/);if(a)after=a[1]+'单'}
  // 充值页面的“当前版本”可能已被充值覆盖；不将其推断为升级前版本。
- const spans=[...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:个)?月|半年|一年|(?<!\d)(\d{1,2})\s*年(?![-/.])/g)].map(m=>m[0]==='半年'?6:m[0]==='一年'?12:m[2]?+m[2]*12:+m[1]);
+ const spans=[...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:个)?月|半年|一年|(?<!\d)(\d{1,2})\s*年(?![-/.])|([1-4一二三四])(?:个)?季度|一季/g)].map(m=>m[0]==='半年'?6:m[0]==='一年'?12:m[0]==='一季'?3:m[3]?(Number(m[3])||'一二三四'.indexOf(m[3])+1)*3:m[2]?+m[2]*12:+m[1]);
  let months=spans[0]||null;if(new Set(spans).size>1)warnings.push('文字中有多个不同时长，请核实。');
  const dateAt=label=>{const m=text.match(new RegExp(label+'\\s*[:：]?\\s*(\\d{4})[-/.年](\\d{1,2})[-/.月](\\d{1,2})'));if(!m)return null;const a=m.slice(1).map(Number),d=new Date(Date.UTC(a[0],a[1]-1,a[2]));return d.getUTCFullYear()===a[0]&&d.getUTCMonth()===a[1]-1&&d.getUTCDate()===a[2]?a:null};
  const start=dateAt('生效日期'),end=dateAt('到期日期');
@@ -42,9 +42,9 @@ function parseText(raw,options={}){
  const upgradeEquation=mode==='upgrade'?text.slice(up?up.index:0).match(/(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/):null;
  const prefixEnd=formula?expression.index:up?up.index:null;
  const tableRegion=prefixEnd!==null?text.slice(0,prefixEnd):text;
- const tablePairs=[...tableRegion.matchAll(/(?<![\d.])(\d+\.\d{2})\s*(?:[|｜]\s*|\s+)(\d+\.\d{2})(?!\d)/g)];
+ const tablePairs=[...tableRegion.matchAll(/(?<![\d./-])(\d+(?:\.\d{1,2})?)\s*[|｜Il]\s*(\d+(?:\.\d{1,2})?)(?![\d./-])|(?<![\d.])(\d+\.\d{2})\s+(\d+\.\d{2})(?!\d)/g)];
  if(tablePairs.length===1){
-  const values=tablePairs[0].slice(1).map(Number);
+  const values=tablePairs[0].slice(1).filter(value=>value!==undefined).map(Number);
   checkAmounts(values[0],values[1],'表格两列支付金额不一致，请核实。');
   if(amount!==null)checkAmounts(amount,values[1],'表格支付金额与标注的付款金额不一致。');
   if(amount===null)amount=values[1];
