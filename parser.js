@@ -41,13 +41,13 @@ function parseText(raw,options={}){
  let amount=labeledAmount('实付金额');if(amount===null)amount=labeledAmount('应付金额');
  const upgradeEquation=mode==='upgrade'?text.slice(up?up.index:0).match(/(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/):null;
  const prefixEnd=formula?expression.index:up?up.index:null;
- if(prefixEnd!==null){
-  const prefix=text.slice(0,prefixEnd),values=[...prefix.matchAll(/(?<![\d.])(\d+\.\d{2})(?!\d)/g)].map(m=>+m[1]);
-  if(values.length===2){
-   checkAmounts(values[0],values[1],'表格两列支付金额不一致，请核实。');
-   if(amount!==null)checkAmounts(amount,values[1],'表格支付金额与标注的付款金额不一致。');
-   if(amount===null)amount=values[1];
-  }
+ const tableRegion=prefixEnd!==null?text.slice(0,prefixEnd):text;
+ const tablePairs=[...tableRegion.matchAll(/(?<![\d.])(\d+\.\d{2})\s*(?:[|｜]\s*|\s+)(\d+\.\d{2})(?!\d)/g)];
+ if(tablePairs.length===1){
+  const values=tablePairs[0].slice(1).map(Number);
+  checkAmounts(values[0],values[1],'表格两列支付金额不一致，请核实。');
+  if(amount!==null)checkAmounts(amount,values[1],'表格支付金额与标注的付款金额不一致。');
+  if(amount===null)amount=values[1];
  }
  if(amount===null&&formula)amount=formula.amount;
  if(upgradeEquation){
@@ -58,9 +58,10 @@ function parseText(raw,options={}){
  const due=labeledAmount('应付金额'),paid=labeledAmount('实付金额');
  if(due!==null&&paid!==null)checkAmounts(due,paid,`应付${due}元与实付${paid}元不一致。`);
  // 时长后的数字若紧接“折”，属于折扣；同时禁止回退截取95或8.5的一部分。
- const tail=text.match(/(?:\d+(?:\.\d+)?\s*(?:个)?月|半年|一年|\d+\s*年)\s*(?:[,，;；。\s]|共|金额|费用|应付|实付|支付|收款|为|是|[:：]|[¥￥])*\s*(-?\d+(?:\.\d+)?)(?![\d.]|\s*折|\s*[-−–+*/×÷=])\s*元?/);
+ const tail=text.match(/(?:\d+(?:\.\d+)?\s*(?:个)?月|半年|一年|\d+\s*年)\s*(?:[,，;；。\s]|共|金额|费用|应付|实付|支付|收款|为|是|[:：]|[¥￥])*\s*(-?\d+(?:\.\d+)?)(?![\d.]|\s*(?:折|(?:个\s*)?月|年|天|单)|\s*[-−–+*/×÷=])\s*元?/);
+ const yuan=[...text.matchAll(/(-?\d+(?:\.\d+)?)\s*元/g)];
+ if(yuan.length===1){if(amount===null)amount=+yuan[0][1];else checkAmounts(amount,+yuan[0][1],'表单金额与备注元金额不一致。');}
  if(amount===null&&tail)amount=+tail[1];
- if(amount===null){const yuan=[...text.matchAll(/(-?\d+(?:\.\d+)?)\s*元/g)];if(yuan.length===1)amount=+yuan[0][1]}
  if(tail&&amount!==null)checkAmounts(+tail[1],amount,`文字金额${tail[1]}元与表单金额${amount}元不一致。`);
  const d=text.match(/(?<![\d.])(95|92|85|9\.5|9\.2|8\.5|9|8)(?:\s*)折/);const discount=d?(+d[1]>10?+d[1]/100:+d[1]/10):formula?formula.discount:null;
  let plan=/多店/.test(text)?'multi':/大单/.test(text)?'bulk':/原价|无优惠|不打折/.test(text)?'none':null;
