@@ -4,7 +4,7 @@ function autoSelectCheckType(){
  const detected=detectCheckType($('pasteText').value);
  if(detected)$('pastePlan').value=detected;
  const platform=parseText($('pasteText').value).group;
- if(['full','taobaopay'].includes(platform))$('pasteGroup').value=platform;
+ if(detected)$('pasteGroup').value=platform||'regular';
  if(detected==='full')$('paymentScope').value='offline';
 }
 function quickCheck(){

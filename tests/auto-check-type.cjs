@@ -19,5 +19,12 @@ ctx.quickCheck=()=>{};
  $('pasteText').value=row+' 大单优惠';events['pasteText:input']();assert.equal($('pastePlan').value,'bulk');
  ctx.recognizeLocally=async()=> '软件线下订购（小红书） 100单3个月139元';await ctx.recognizeImage({size:20});assert.equal($('pasteGroup').value,'full');assert.equal($('pastePlan').value,'full');
  ctx.recognizeLocally=async()=> '淘宝代付 软件订购/定制 2000单1年9折';await ctx.recognizeImage({size:20});assert.equal($('pasteGroup').value,'taobaopay');
+ for(const service of ['软件订购/定制（小红书）','软件线下订购（小红书）']){
+  ctx.recognizeLocally=async()=>service+' 100单3个月139元';await ctx.recognizeImage({size:20});assert.equal($('pasteGroup').value,'full');assert.equal($('pastePlan').value,'full');
+  ctx.recognizeLocally=async()=> '临时单量升级 100单升级到300单1个月30元';await ctx.recognizeImage({size:20});assert.equal($('pasteGroup').value,'regular');assert.equal($('pastePlan').value,'upgrade');
+  $('pasteGroup').value='full';ctx.recognizeLocally=async()=> '软件订购/定制 2000单1年9折 (1789-389)*0.9=1260';await ctx.recognizeImage({size:20});assert.equal($('pasteGroup').value,'regular');assert.equal($('pastePlan').value,'bulk');
+ }
+ $('pasteText').value='软件订购/定制（小红书）100单3个月139元';events['pasteText:input']();assert.equal($('pasteGroup').value,'full');
+ $('pasteText').value='软件订购/定制 2000单一年1260元';events['pasteText:input']();assert.equal($('pasteGroup').value,'regular');assert.equal($('pastePlan').value,'bulk');
  console.log('PASS screenshot and text auto-switch, order defaults to bulk; upgrade detection retained');
 })().catch(error=>{console.error(error);process.exitCode=1;});
