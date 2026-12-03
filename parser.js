@@ -14,13 +14,13 @@ function parseText(raw,options={}){
  const explicitId=text.match(/(?:^|\n)[ \t]*店铺\s*ID[ \t]*[:：]?[ \t]*(?:\r?\n[ \t]*)?(\d+)/i);
  let shopName=validShop?shopLine.replace(/\s*\(\d+\)\s*$/,'').trim():null;
  let shopId=explicitId?explicitId[1]:trailingId?trailingId[1]:null;
- const tableShop=text.match(/(?:^|\n)[ \t]*(\d{5,})[ \t]+([^\r\n\t]+)/);
- if(!shopName&&tableShop){shopName=tableShop[2].split(/(?:\s*软件订购|\s*临时单量|\s+\d{4}-\d{2}-\d{2})/)[0].trim();shopId=shopId||tableShop[1]}
+ const tableShop=text.match(/(?:^|\n)[ \t]*([a-fA-F0-9]{8,}|\d{5,})[ \t]+([^\r\n\t]+)/);
+ if(!shopName&&tableShop){shopName=tableShop[2].split(/(?:\s*软件(?:线下)?订购|\s*临时单量|\s+\d{4}-\d{2}-\d{2})/)[0].trim();shopId=shopId||tableShop[1]}
  const group=/(?<!\d)1688(?!\d)/.test(text)?'1688':/京东/.test(text)?'jd':/小红书|淘宝代付/.test(text)?'full':/常规|淘宝|拼多多|抖店|快手|微信/.test(text)?'regular':null;
  const expression=text.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
  const formula=expression?{original:+expression[1],base:+expression[2],discount:+expression[3],amount:expression[4]===undefined?null:+expression[4]}:null;
  const detectedMode=/升级/.test(text)?'upgrade':/订购|续订|新订/.test(text)||formula?'order':null;
- const selectedMode=options.plan==='upgrade'?'upgrade':['multi','bulk'].includes(options.plan)?'order':null;
+ const selectedMode=options.plan==='upgrade'?'upgrade':['multi','bulk','full'].includes(options.plan)?'order':null;
  const mode=selectedMode||detectedMode;
  if(selectedMode&&detectedMode&&selectedMode!==detectedMode)warnings.push('所选核对类型与文字业务类型不一致，请切换核对类型或修正文字。');
  let before=null,after=null;
@@ -80,7 +80,7 @@ function parseText(raw,options={}){
 function detectCheckType(raw){
  const parsed=parseText(raw);
  if(parsed.mode==='upgrade')return 'upgrade';
- if(parsed.mode==='order')return 'bulk';
+ if(parsed.mode==='order')return parsed.group==='full'?'full':'bulk';
  return null;
 }
 if(typeof module!=='undefined')module.exports={parseText,detectCheckType};else {root.parseText=parseText;root.detectCheckType=detectCheckType;}

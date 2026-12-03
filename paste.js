@@ -3,6 +3,7 @@ let imageURL=null, imageTask=0;
 function autoSelectCheckType(){
  const detected=detectCheckType($('pasteText').value);
  if(detected)$('pastePlan').value=detected;
+ if(detected==='full'){$('pasteGroup').value='full';$('paymentScope').value='offline';}
 }
 function quickCheck(){
  const result=$('pasteResult');delete result.dataset.ocrPending;result.replaceChildren();result.className='status';
@@ -10,8 +11,9 @@ function quickCheck(){
  const add=text=>result.append(node('p',text));
  const heading=(title,subtitle)=>{result.append(node('h3',title,'result-title'));if(subtitle)result.append(node('p',subtitle,'result-subtitle'))};
  const selectedType=$('pastePlan').value;
- $('paymentScopeLabel').hidden=selectedType==='upgrade';
+ $('paymentScopeLabel').hidden=['upgrade','full'].includes(selectedType);
  $('typeHint').textContent=selectedType==='upgrade'?'临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。':selectedType==='multi'?'多店优惠：仅查“多店优惠”价目表（1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。':'大单线下优惠：仅查“大单线下优惠”价目表（半年 / 1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。';
+ if(selectedType==='full')$('typeHint').textContent='小红书线下订购：按版本和1至12个月价目表核对全额，不扣除线上基础版费用。';
  if(selectedType==='order')$('typeHint').textContent='已识别为软件订购/定制；请根据实际优惠资格选择多店优惠或大单线下优惠。';
  if(!$('pasteText').value.trim()){heading('等待核对','粘贴一段报价或截图，即可查看应收金额和差额。');return}
  if(selectedType==='order'){result.className='status pending';heading('已识别：软件订购/定制','截图已自动切换为订购业务。备注未注明多店还是大单优惠，请在“核对类型”中选择实际优惠方案后核对。');return}
@@ -21,7 +23,7 @@ function quickCheck(){
  const context=()=>{
   if(parsed.shopName){const shop=node('div',undefined,'result-shop');shop.append(node('strong',parsed.shopName));result.append(shop)}
   const meta=node('div',undefined,'result-meta');
-  for(const text of [selectedType==='upgrade'?'临时升级':selectedType==='multi'?'多店优惠':'大单线下优惠',parsed.after?(parsed.before?parsed.before+' → ':'')+parsed.after:null,parsed.months?parsed.months+'个月':null,group?groupNames[group]:null,parsed.discount?parsed.discount*10+'折':null,parsed.mode==='order'?($('paymentScope').value==='offline'?'仅线下支付':'含基础版总额'):null])if(text)meta.append(node('span',text));result.append(meta);
+  for(const text of [selectedType==='upgrade'?'临时升级':selectedType==='full'?'小红书线下订购':selectedType==='multi'?'多店优惠':'大单线下优惠',parsed.after?(parsed.before?parsed.before+' → ':'')+parsed.after:null,parsed.months?parsed.months+'个月':null,group?groupNames[group]:null,parsed.discount?parsed.discount*10+'折':null,parsed.mode==='order'?($('paymentScope').value==='offline'?'仅线下支付':'含基础版总额'):null])if(text)meta.append(node('span',text));result.append(meta);
  };
  if(parsed.missing.length||parsed.warnings.length){result.className='status pending';heading('暂无法核对','请先补全或确认以下信息，当前不作金额正确与否的判断。');context();if(parsed.missing.length)add('需要补充：'+parsed.missing.join('、'));parsed.warnings.forEach(add);add('可直接修改上方识别文字，再点击“核对金额”。');return}
  const groups=group?[group]:parsed.mode==='upgrade'?['regular','jd','1688']:['regular','jd','1688','full'];
