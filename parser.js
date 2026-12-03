@@ -77,5 +77,11 @@ function parseText(raw,options={}){
  if(amount===null)missing.push('待核对金额');else if(amount<0||Math.abs(amount*100-Math.round(amount*100))>1e-6)warnings.push('金额须为非负数，最多两位小数。');
  return {mode,group,before,after,months,amount,plan,discount,missing,warnings,start,end,shopName,shopId,formula,roundingPairs};
 }
-if(typeof module!=='undefined')module.exports={parseText};else root.parseText=parseText;
+function detectCheckType(raw){
+ const parsed=parseText(raw);
+ if(parsed.mode==='upgrade')return 'upgrade';
+ if(parsed.mode==='order')return ['multi','bulk'].includes(parsed.plan)?parsed.plan:'order';
+ return null;
+}
+if(typeof module!=='undefined')module.exports={parseText,detectCheckType};else {root.parseText=parseText;root.detectCheckType=detectCheckType;}
 })(globalThis);

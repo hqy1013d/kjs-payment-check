@@ -1,5 +1,9 @@
 const groupNames={regular:'常规平台',jd:'京东','1688':'1688',full:'小红书 / 淘宝代付'};
 let imageURL=null, imageTask=0;
+function autoSelectCheckType(){
+ const detected=detectCheckType($('pasteText').value);
+ if(detected)$('pastePlan').value=detected;
+}
 function quickCheck(){
  const result=$('pasteResult');delete result.dataset.ocrPending;result.replaceChildren();result.className='status';
  const node=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e};
@@ -8,7 +12,9 @@ function quickCheck(){
  const selectedType=$('pastePlan').value;
  $('paymentScopeLabel').hidden=selectedType==='upgrade';
  $('typeHint').textContent=selectedType==='upgrade'?'临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。':selectedType==='multi'?'多店优惠：仅查“多店优惠”价目表（1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。':'大单线下优惠：仅查“大单线下优惠”价目表（半年 / 1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。';
+ if(selectedType==='order')$('typeHint').textContent='已识别为软件订购/定制；请根据实际优惠资格选择多店优惠或大单线下优惠。';
  if(!$('pasteText').value.trim()){heading('等待核对','粘贴一段报价或截图，即可查看应收金额和差额。');return}
+ if(selectedType==='order'){result.className='status pending';heading('已识别：软件订购/定制','截图已自动切换为订购业务。备注未注明多店还是大单优惠，请在“核对类型”中选择实际优惠方案后核对。');return}
  const parsed=parseText($('pasteText').value,{plan:selectedType}),override=$('pasteGroup').value;
  if(override&&parsed.group&&override!==parsed.group)parsed.warnings.push('补选平台与文字中的平台不一致，请先核实。');
  const group=override||parsed.group;
@@ -44,12 +50,12 @@ async function recognizeImage(file){
   if(file.size>15*1024*1024)throw Error('截图须小于15MB。');
   const text=await recognizeLocally(file);if(task!==imageTask)return;
   if(!text?.trim())throw Error('截图中未识别到文字，请更换清晰截图或输入文字。');
-  $('pasteText').value=text;$('ocrHint').textContent='截图文字已在本机提取，可直接修正。请检查版本、时长、金额与原图一致。'+(typeof getOCRPersistenceNotice==='function'?getOCRPersistenceNotice():'');quickCheck();
+  $('pasteText').value=text;$('ocrHint').textContent='截图文字已在本机提取，可直接修正。请检查版本、时长、金额与原图一致。'+(typeof getOCRPersistenceNotice==='function'?getOCRPersistenceNotice():'');autoSelectCheckType();quickCheck();
  }catch(error){if(task!==imageTask)return;$('ocrHint').textContent='截图识别已停止；重新粘贴或上传即可重试，也可直接粘贴文字。';$('pasteResult').className='status bad';$('pasteResult').textContent='截图识别未完成：'+error.message+'。可改为粘贴文字，或更换清晰截图。'}
  finally{if(task===imageTask)delete $('pasteResult').dataset.ocrPending;}
 }
 $('checkPaste').onclick=quickCheck;
-$('pasteText').addEventListener('input',()=>{imageTask++;cancelOCR();quickCheck()});
+$('pasteText').addEventListener('input',()=>{imageTask++;cancelOCR();autoSelectCheckType();quickCheck()});
 $('pasteGroup').addEventListener('change',quickCheck);
 $('pastePlan').addEventListener('change',quickCheck);
 $('paymentScope').addEventListener('change',quickCheck);
