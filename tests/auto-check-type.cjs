@@ -1,9 +1,9 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {parseText,detectCheckType}=require('../parser.js');
 const row='682391939 洁丽雅GRACE千灿专卖店 软件订购/定制 ≤2000 2026-12-04 366天 2026-12-04 | 2027-12-04 1,260.00 | 1,260.00 2000单1年线下9折 (1789-389)*0.9=1260';
-assert.equal(detectCheckType(row),'order');
+assert.equal(detectCheckType(row),'bulk');
 assert.equal(detectCheckType('临 时 单 量 升 级 100单升级到300单1个月30元'),'upgrade');
-assert.equal(detectCheckType(row+' 多店优惠'),'multi');
+assert.equal(detectCheckType(row+' 多店优惠'),'bulk');
 assert.equal(detectCheckType(row+' 大单线下优惠'),'bulk');
 assert.equal(detectCheckType('这是店铺名称'),null);
 assert.equal(parseText(row,{plan:'multi'}).warnings.length,0);
@@ -13,9 +13,9 @@ const ctx=vm.createContext({$,detectCheckType,parseText,location:{protocol:'http
 vm.runInContext(fs.readFileSync('paste.js','utf8'),ctx);
 ctx.quickCheck=()=>{};
 (async()=>{
- $('pastePlan').value='upgrade';await ctx.recognizeImage({size:20});assert.equal($('pastePlan').value,'order');
+ $('pastePlan').value='upgrade';await ctx.recognizeImage({size:20});assert.equal($('pastePlan').value,'bulk');
  $('pasteText').value='100单升级300单1个月30元';events['pasteText:input']();assert.equal($('pastePlan').value,'upgrade');
- $('pasteText').value=row+' 多店优惠';events['pasteText:input']();assert.equal($('pastePlan').value,'multi');
+ $('pasteText').value=row+' 多店优惠';events['pasteText:input']();assert.equal($('pastePlan').value,'bulk');
  $('pasteText').value=row+' 大单优惠';events['pasteText:input']();assert.equal($('pastePlan').value,'bulk');
- console.log('PASS screenshot and text auto-switch, explicit discount plans, ambiguous order requires confirmation');
+ console.log('PASS screenshot and text auto-switch, order defaults to bulk; upgrade detection retained');
 })().catch(error=>{console.error(error);process.exitCode=1;});

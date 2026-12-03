@@ -80,7 +80,7 @@ function parseText(raw,options={}){
 function detectCheckType(raw){
  const parsed=parseText(raw);
  if(parsed.mode==='upgrade')return 'upgrade';
- if(parsed.mode==='order')return ['multi','bulk'].includes(parsed.plan)?parsed.plan:'order';
+ if(parsed.mode==='order')return 'bulk';
  return null;
 }
 if(typeof module!=='undefined')module.exports={parseText,detectCheckType};else {root.parseText=parseText;root.detectCheckType=detectCheckType;}
