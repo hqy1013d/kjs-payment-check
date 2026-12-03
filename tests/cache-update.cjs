@@ -16,7 +16,7 @@ const cache = {
 };
 const ctx = vm.createContext({ URL, AbortController, setTimeout, clearTimeout,
   Request: class { constructor(url, options) { this.url=key(url); this.cache=options?.cache; } },
-  caches: {keys:async()=>['kjs-payment-v9','kjs-payment-v22','kjs-ocr-assets-tess6-model4-v1','kjs-ocr-import-v1'],open:async name=>{cacheName=name;return name==='kjs-ocr-import-v1'?storage(importedEntries):name==='kjs-ocr-assets-tess6-model4-v1'?storage(stableEntries):name==='kjs-payment-v9'?storage(legacyEntries):cache;}},
+  caches: {keys:async()=>['kjs-payment-v9','kjs-payment-v23','kjs-ocr-assets-tess6-model4-v1','kjs-ocr-import-v1'],open:async name=>{cacheName=name;return name==='kjs-ocr-import-v1'?storage(importedEntries):name==='kjs-ocr-assets-tess6-model4-v1'?storage(stableEntries):name==='kjs-payment-v9'?storage(legacyEntries):cache;}},
   fetch:async () => { requests++;if(offline)throw new Error('offline');return new Response('current release'); },
   self:{location:{origin:new URL(base).origin},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:async()=>{},clients:{claim:async()=>{}}}
 });
@@ -29,7 +29,7 @@ async function request(path, mode='navigate') {
 (async()=>{
   let installation;
   handlers.install({waitUntil:value=>{installation=value;}});await installation;
-  assert.equal(cacheName,'kjs-payment-v22');
+  assert.equal(cacheName,'kjs-payment-v23');
   assert.ok(installed.every(request=>request.cache==='reload'));
   assert.ok(installed.some(request=>request.url.endsWith('worker.min.js?v=20261202.9')));
   entries.set(key('./'),new Response('stale release'));

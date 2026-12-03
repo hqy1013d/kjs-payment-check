@@ -25,7 +25,7 @@ function quickCheck(){
  const context=()=>{
   if(parsed.shopName){const shop=node('div',undefined,'result-shop');shop.append(node('strong',parsed.shopName));result.append(shop)}
   const meta=node('div',undefined,'result-meta');
-  for(const text of [selectedType==='upgrade'?'临时升级':selectedType==='full'?'小红书线下订购':selectedType==='multi'?'多店优惠':'大单线下优惠',parsed.after?(parsed.before?parsed.before+' → ':'')+parsed.after:null,parsed.months?parsed.months+'个月':null,group?groupNames[group]:null,parsed.discount?parsed.discount*10+'折':null,parsed.mode==='order'?($('paymentScope').value==='offline'?'仅线下支付':'含基础版总额'):null])if(text)meta.append(node('span',text));result.append(meta);
+  for(const text of [selectedType==='upgrade'?'临时升级':selectedType==='full'?'小红书线下订购':selectedType==='multi'?'多店优惠':'大单线下优惠',parsed.after?(parsed.before?parsed.before+' → ':'')+parsed.after:null,parsed.months?parsed.months+'个月':null,group?groupNames[group]:null,parsed.discount?discountText(parsed.discount):null,parsed.mode==='order'?($('paymentScope').value==='offline'?'仅线下支付':'含基础版总额'):null])if(text)meta.append(node('span',text));result.append(meta);
  };
  if(parsed.missing.length||parsed.warnings.length){result.className='status pending';heading('暂无法核对','请先补全或确认以下信息，当前不作金额正确与否的判断。');context();if(parsed.missing.length)add('需要补充：'+parsed.missing.join('、'));parsed.warnings.forEach(add);add('可直接修改上方识别文字，再点击“核对金额”。');return}
  const groups=group?[group]:parsed.mode==='upgrade'?['regular','jd','1688']:['regular','jd','1688','full','taobaopay'];
