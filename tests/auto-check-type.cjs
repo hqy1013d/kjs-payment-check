@@ -17,5 +17,7 @@ ctx.quickCheck=()=>{};
  $('pasteText').value='100单升级300单1个月30元';events['pasteText:input']();assert.equal($('pastePlan').value,'upgrade');
  $('pasteText').value=row+' 多店优惠';events['pasteText:input']();assert.equal($('pastePlan').value,'bulk');
  $('pasteText').value=row+' 大单优惠';events['pasteText:input']();assert.equal($('pastePlan').value,'bulk');
+ ctx.recognizeLocally=async()=> '软件线下订购（小红书） 100单3个月139元';await ctx.recognizeImage({size:20});assert.equal($('pasteGroup').value,'full');assert.equal($('pastePlan').value,'full');
+ ctx.recognizeLocally=async()=> '淘宝代付 软件订购/定制 2000单1年9折';await ctx.recognizeImage({size:20});assert.equal($('pasteGroup').value,'taobaopay');
  console.log('PASS screenshot and text auto-switch, order defaults to bulk; upgrade detection retained');
 })().catch(error=>{console.error(error);process.exitCode=1;});

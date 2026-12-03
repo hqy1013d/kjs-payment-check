@@ -12,4 +12,14 @@ for(let months=1;months<=12;months++){
 }
 assert.equal(ctx.quote({...parsed,group:'full',paymentScope:'offline'}).total,139);
 assert.equal(detectCheckType('软件订购/定制 2000单1年线下9折 (1789-389)*0.9=1260'),'bulk');
+assert.equal(parseText('软件线下订购（小红书） 京东店 100单3个月139元').group,'full');
+assert.equal(parseText('软件订购/定制 淘宝代付 2000单1年9折').group,'taobaopay');
+for(const id of ['pasteGroup','group']){
+ const select=html.match(new RegExp('<select id="'+id+'">([\\s\\S]*?)</select>'))[1];
+ const options=[...select.matchAll(/<option[^>]*value="([^"]*)"[^>]*>([^<]*)<\/option>/g)];
+ assert.equal(options.at(-1)[1],'taobaopay');assert.equal(options.at(-1)[2],'淘宝代付');
+ assert.ok(options.some(item=>item[1]==='full'&&item[2]==='小红书'));
+}
+const pay={mode:'order',after:'2000单',months:12,plan:'bulk',discount:0.9,paymentScope:'offline'};
+assert.equal(ctx.quote({...pay,group:'taobaopay'}).total,ctx.quote({...pay,group:'full'}).total);
 console.log('PASS Xiaohongshu row, hex shop ID, full offline amount 139, all 12 durations, regular-order bulk default retained');

@@ -16,7 +16,7 @@ function parseText(raw,options={}){
  let shopId=explicitId?explicitId[1]:trailingId?trailingId[1]:null;
  const tableShop=text.match(/(?:^|\n)[ \t]*([a-fA-F0-9]{8,}|\d{5,})[ \t]+([^\r\n\t]+)/);
  if(!shopName&&tableShop){shopName=tableShop[2].split(/(?:\s*软件(?:线下)?订购|\s*临时单量|\s+\d{4}-\d{2}-\d{2})/)[0].trim();shopId=shopId||tableShop[1]}
- const group=/(?<!\d)1688(?!\d)/.test(text)?'1688':/京东/.test(text)?'jd':/小红书|淘宝代付/.test(text)?'full':/常规|淘宝|拼多多|抖店|快手|微信/.test(text)?'regular':null;
+ const group=/小红书/.test(text)?'full':/淘宝代付/.test(text)?'taobaopay':/(?<!\d)1688(?!\d)/.test(text)?'1688':/京东/.test(text)?'jd':/常规|淘宝|拼多多|抖店|快手|微信/.test(text)?'regular':null;
  const expression=text.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
  const formula=expression?{original:+expression[1],base:+expression[2],discount:+expression[3],amount:expression[4]===undefined?null:+expression[4]}:null;
  const detectedMode=/升级/.test(text)?'upgrade':/订购|续订|新订/.test(text)||formula?'order':null;

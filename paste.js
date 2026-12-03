@@ -1,9 +1,11 @@
-const groupNames={regular:'常规平台',jd:'京东','1688':'1688',full:'小红书 / 淘宝代付'};
+const groupNames={regular:'常规平台',jd:'京东','1688':'1688',full:'小红书',taobaopay:'淘宝代付'};
 let imageURL=null, imageTask=0;
 function autoSelectCheckType(){
  const detected=detectCheckType($('pasteText').value);
  if(detected)$('pastePlan').value=detected;
- if(detected==='full'){$('pasteGroup').value='full';$('paymentScope').value='offline';}
+ const platform=parseText($('pasteText').value).group;
+ if(['full','taobaopay'].includes(platform))$('pasteGroup').value=platform;
+ if(detected==='full')$('paymentScope').value='offline';
 }
 function quickCheck(){
  const result=$('pasteResult');delete result.dataset.ocrPending;result.replaceChildren();result.className='status';
@@ -26,7 +28,7 @@ function quickCheck(){
   for(const text of [selectedType==='upgrade'?'临时升级':selectedType==='full'?'小红书线下订购':selectedType==='multi'?'多店优惠':'大单线下优惠',parsed.after?(parsed.before?parsed.before+' → ':'')+parsed.after:null,parsed.months?parsed.months+'个月':null,group?groupNames[group]:null,parsed.discount?parsed.discount*10+'折':null,parsed.mode==='order'?($('paymentScope').value==='offline'?'仅线下支付':'含基础版总额'):null])if(text)meta.append(node('span',text));result.append(meta);
  };
  if(parsed.missing.length||parsed.warnings.length){result.className='status pending';heading('暂无法核对','请先补全或确认以下信息，当前不作金额正确与否的判断。');context();if(parsed.missing.length)add('需要补充：'+parsed.missing.join('、'));parsed.warnings.forEach(add);add('可直接修改上方识别文字，再点击“核对金额”。');return}
- const groups=group?[group]:parsed.mode==='upgrade'?['regular','jd','1688']:['regular','jd','1688','full'];
+ const groups=group?[group]:parsed.mode==='upgrade'?['regular','jd','1688']:['regular','jd','1688','full','taobaopay'];
  if(!group){result.className='status pending';heading('请选择平台后确认','以下分别按各计价组试算，不作为最终核对结论。');context()}
  for(const g of groups){try{
   if(!DATA.versions.includes(parsed.after)||(parsed.mode==='upgrade'&&!DATA.versions.includes(parsed.before)))throw Error('版本不在原表价格清单中。');
