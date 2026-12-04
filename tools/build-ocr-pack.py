@@ -31,7 +31,7 @@ with package.open('wb') as file:
     file.write(b'KJSOCR1\n' + struct.pack('<I', len(header)) + header)
     for _, data in assets:
         file.write(data)
-instructions = '''快计师 · 截图离线识别包（Mac / Windows 通用）
+instructions = '''截图离线识别包（Mac / Windows 通用）
 
 1. 解压本ZIP文件，保留里面的 .kjsocr 文件。
 2. 用Chrome或Edge打开：

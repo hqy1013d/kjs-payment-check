@@ -1,4 +1,4 @@
-快计师 · 线下支付核对（GitHub Pages静态发布文件）
+线下支付核对（GitHub Pages静态发布文件）
 
 此目录只包含核对工具、价目表和浏览器本机OCR组件，不包含知识库、客户截图、桌面安装包、密码或账号凭据。
 index.html位于仓库根目录。启用GitHub Pages时，选择部署来源codex/github-pages分支、根目录 /。
