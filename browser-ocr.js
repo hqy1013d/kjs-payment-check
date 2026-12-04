@@ -132,6 +132,23 @@ async function prepareScreenshot(file) {
     return canvas;
   } finally { bitmap.close(); }
 }
+function prepareShopNameLine(image) {
+ const pixels=image.getContext('2d').getImageData(0,0,image.width,image.height).data;
+ let left=image.width,top=image.height,right=-1,bottom=-1,count=0;
+ for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++){
+  const i=(y*image.width+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+  if(b>130&&b-r>45&&g-r>12&&b>=g){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);count++;}
+ }
+ const width=right-left+1,height=bottom-top+1;
+ // Accept one short blue hyperlink line; ignore focus borders and multi-row images.
+ if(count<12||left>image.width*.4||width>image.width*.7||height>90||height>image.height*.65||height>width*.4||width<15)return null;
+ const scale=Math.min(4,64/height),padding=16;
+ const canvas=document.createElement('canvas');canvas.width=Math.ceil(width*scale)+padding*2;canvas.height=Math.ceil(height*scale)+padding*2;
+ const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,left,top,width,height,padding,padding,width*scale,height*scale);
+ const line=ctx.getImageData(0,0,canvas.width,canvas.height);
+ for(let i=0;i<line.data.length;i+=4){const gray=255-Math.min(255,Math.max(0,(line.data[i+2]-line.data[i])*1.7));line.data[i]=line.data[i+1]=line.data[i+2]=gray;line.data[i+3]=255;}
+ ctx.putImageData(line,0,0);return canvas;
+}
 async function recognizeLocally(file) {
   // Replace unfinished work instead of queuing behind a stalled screenshot.
   if (ocrSession?.busy) cancelOCR();
@@ -142,6 +159,15 @@ async function recognizeLocally(file) {
     ocrHint('正在处理截图，请稍等…');
     const image = await ocrDeadline(session, prepareScreenshot(file), 15000, '截图读取超时，请重新选择图片');
     const { data } = await ocrDeadline(session, worker.recognize(image), 90000, '截图识别超过90秒，请裁剪截图后重试');
+    const shopLine=typeof parseText==='function'&&parseText(data.text).shopName?prepareShopNameLine(image):null;
+    if(shopLine){
+      ocrHint('正在精细识别店铺名称…');
+      try {
+        const result=await ocrDeadline(session,worker.recognize(shopLine,{tessedit_pageseg_mode:'13'}),15000,'店铺名称精细识别超时');
+        const name=result.data.text.normalize('NFKC').replace(/\s+/g,'').replace(/^["“”'|]+|["“”'|]+$/g,'');
+        if(result.data.confidence>=80&&name.length>=2&&name.length<=80&&!/服务类型|订购|升级|[<>≤=]/.test(name))return '店铺名：'+name+'\n'+data.text;
+      } catch(error) { if(session.closed)throw error; cancelOCR(); }
+    }
     return data.text;
   } catch (error) {
     if (ocrSession === session) cancelOCR();
