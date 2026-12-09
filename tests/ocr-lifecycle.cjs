@@ -22,10 +22,10 @@ function setup(mode='ok'){
   return worker;
  }}});
  vm.runInContext(source,c);
- return {run:()=>c.recognizeLocally({}),cancel:()=>c.cancelOCR(),state,hint,get created(){return created},get terminated(){return terminated},get options(){return options},get langs(){return seenLangs}};
+ return {run:()=>c.recognizeLocally({}),cancel:()=>c.cancelOCR(),cancelActive:()=>c.cancelActiveOCR(),state,hint,get created(){return created},get terminated(){return terminated},get options(){return options},get langs(){return seenLangs}};
 }
 (async()=>{
- let t=setup();assert.match(await t.run(),/30元/);assert.equal(t.options.workerBlobURL,false);assert.equal(t.options.cacheMethod,'none');assert.equal(t.langs[0].code,'chi_sim');assert.equal(t.langs[1].code,'eng');assert.ok(t.langs[0].data instanceof Uint8Array);assert.match(t.options.workerPath,/kjs-payment-check\/vendor/);await t.run();assert.equal(t.created,1);t.cancel();
+ let t=setup();assert.match(await t.run(),/30元/);assert.equal(t.options.workerBlobURL,false);assert.equal(t.options.cacheMethod,'none');assert.equal(t.langs[0].code,'chi_sim');assert.equal(t.langs[1].code,'eng');assert.ok(t.langs[0].data instanceof Uint8Array);assert.match(t.options.workerPath,/kjs-payment-check\/vendor/);t.cancelActive();assert.equal(t.terminated,0);await t.run();assert.equal(t.created,1);t.cancel();
  for(const [mode,pattern] of [['http-error',/503/],['download-hang',/下载中断或超时/],['init-hang',/90秒/],['worker-error',/test worker failure/],['recognize-hang',/90秒/]]){
   t=setup(mode);await assert.rejects(t.run(),pattern);t.state.mode='ok';assert.match(await t.run(),/30元/);t.cancel();console.log('PASS failure and retry:',mode);
  }

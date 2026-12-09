@@ -9,7 +9,7 @@ assert.equal(detectCheckType('这是店铺名称'),null);
 assert.equal(parseText(row,{plan:'multi'}).warnings.length,0);
 const nodes={},events={};
 const $=id=>nodes[id]||(nodes[id]={value:'',dataset:{},addEventListener:(event,callback)=>events[id+':'+event]=callback});
-const ctx=vm.createContext({$,detectCheckType,parseText,location:{protocol:'https:'},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},cancelOCR(){},recognizeLocally:async()=>row,getOCRPersistenceNotice:()=>''});
+const ctx=vm.createContext({$,detectCheckType,parseText,location:{protocol:'https:'},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},cancelOCR(){},cancelActiveOCR(){},recognizeLocally:async()=>row,getOCRPersistenceNotice:()=>''});
 vm.runInContext(fs.readFileSync('paste.js','utf8'),ctx);
 ctx.quickCheck=()=>{};
 (async()=>{

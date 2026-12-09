@@ -59,7 +59,7 @@ async function recognizeImage(file){
  finally{if(task===imageTask)delete $('pasteResult').dataset.ocrPending;}
 }
 $('checkPaste').onclick=quickCheck;
-$('pasteText').addEventListener('input',()=>{imageTask++;cancelOCR();autoSelectCheckType();quickCheck()});
+$('pasteText').addEventListener('input',()=>{imageTask++;cancelActiveOCR();autoSelectCheckType();quickCheck()});
 $('pasteGroup').addEventListener('change',quickCheck);
 $('pastePlan').addEventListener('change',quickCheck);
 $('paymentScope').addEventListener('change',quickCheck);

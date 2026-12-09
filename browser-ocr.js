@@ -14,6 +14,7 @@ function cancelOCR() {
   session.reject(new Error('本次截图识别已取消'));
   if (session.worker) void session.worker.terminate().catch(() => {});
 }
+function cancelActiveOCR(){if(ocrSession?.busy)cancelOCR();}
 function ocrDeadline(session, operation, ms, message) {
   let timer;
   return Promise.race([
@@ -133,12 +134,17 @@ async function prepareScreenshot(file) {
   } finally { bitmap.close(); }
 }
 function prepareShopNameLine(image) {
- const pixels=image.getContext('2d').getImageData(0,0,image.width,image.height).data;
- let left=image.width,top=image.height,right=-1,bottom=-1,count=0;
- for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++){
-  const i=(y*image.width+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+ const scanScale=Math.min(1,1400/image.width,Math.sqrt(600000/(image.width*image.height)));
+ let scan=image;
+ if(scanScale<1){scan=document.createElement('canvas');scan.width=Math.max(1,Math.floor(image.width*scanScale));scan.height=Math.max(1,Math.floor(image.height*scanScale));scan.getContext('2d').drawImage(image,0,0,image.width,image.height,0,0,scan.width,scan.height);}
+ const pixels=scan.getContext('2d').getImageData(0,0,scan.width,scan.height).data;
+ let left=scan.width,top=scan.height,right=-1,bottom=-1,count=0;
+ for(let y=0;y<scan.height;y++)for(let x=0;x<scan.width;x++){
+  const i=(y*scan.width+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
   if(b>130&&b-r>45&&g-r>12&&b>=g){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);count++;}
  }
+ left=Math.floor(left*image.width/scan.width);right=Math.ceil((right+1)*image.width/scan.width)-1;
+ top=Math.floor(top*image.height/scan.height);bottom=Math.ceil((bottom+1)*image.height/scan.height)-1;
  const width=right-left+1,height=bottom-top+1;
  // Accept one short blue hyperlink line; ignore focus borders and multi-row images.
  if(count<12||left>image.width*.4||width>image.width*.7||height>90||height>image.height*.65||height>width*.4||width<15)return null;
@@ -159,6 +165,7 @@ async function recognizeLocally(file) {
     ocrHint('正在处理截图，请稍等…');
     const image = await ocrDeadline(session, prepareScreenshot(file), 15000, '截图读取超时，请重新选择图片');
     const { data } = await ocrDeadline(session, worker.recognize(image), 90000, '截图识别超过90秒，请裁剪截图后重试');
+    await new Promise(resolve=>setTimeout(resolve,0));
     const shopLine=typeof parseText==='function'&&parseText(data.text).shopName?prepareShopNameLine(image):null;
     if(shopLine){
       ocrHint('正在精细识别店铺名称…');
