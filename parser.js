@@ -47,7 +47,14 @@ function parseText(raw,options={}){
  if(!after){const a=text.match(/(?:升级后(?:版本)?|充值版本|订购(?:版本)?|续订(?:版本)?|新订(?:版本)?)\s*[:：]?\s*(\d+)\s*单?/);if(a)after=a[1]+'单'}
  if(!after&&mode==='order'){const a=text.match(/(?:日均\s*)?(\d+)\s*单/);if(a)after=a[1]+'单'}
  // 充值页面的“当前版本”可能已被充值覆盖；不将其推断为升级前版本。
- const spans=[...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:个)?月|半年|一年|(?<!\d)(\d{1,2})\s*年(?![-/.])|([1-4一二三四])(?:个)?季度|一季/g)].map(m=>m[0]==='半年'?6:m[0]==='一年'?12:m[0]==='一季'?3:m[3]?(Number(m[3])||'一二三四'.indexOf(m[3])+1)*3:m[2]?+m[2]*12:+m[1]);
+ // Normalize Chinese numerals only in the duration parsing view, never in names.
+ const chineseNumber=value=>{
+  const digits={'零':0,'〇':0,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+  if(value.includes('十')){const parts=value.split('十');if(parts.length!==2||parts.some(part=>part.length>1))return value;return (parts[0]?digits[parts[0]]:1)*10+(parts[1]?digits[parts[1]]:0);}
+  return Number([...value].map(char=>digits[char]).join(''));
+ };
+ const durationText=(shopName?text.replace(shopName,''):text).replace(/([零〇一二两三四五六七八九十]+)\s*((?:个\s*)?(?:月|季度)|年)/g,(_,number,unit)=>chineseNumber(number)+unit);
+ const spans=[...durationText.matchAll(/(\d+(?:\.\d+)?)\s*(?:个)?月|半年|一年|(?<!\d)(\d{1,2})\s*年(?![-/.])|([1-4一二三四])(?:个)?季度|一季/g)].map(m=>m[0]==='半年'?6:m[0]==='一年'?12:m[0]==='一季'?3:m[3]?(Number(m[3])||'一二三四'.indexOf(m[3])+1)*3:m[2]?+m[2]*12:+m[1]);
  let months=spans[0]||null;if(new Set(spans).size>1)warnings.push('文字中有多个不同时长，请核实。');
  const dateAt=label=>{const m=text.match(new RegExp(label+'\\s*[:：]?\\s*(\\d{4})[-/.年](\\d{1,2})[-/.月](\\d{1,2})'));if(!m)return null;const a=m.slice(1).map(Number),d=new Date(Date.UTC(a[0],a[1]-1,a[2]));return d.getUTCFullYear()===a[0]&&d.getUTCMonth()===a[1]-1&&d.getUTCDate()===a[2]?a:null};
  const start=dateAt('生效日期'),end=dateAt('到期日期');
@@ -73,7 +80,7 @@ function parseText(raw,options={}){
  const due=labeledAmount('应付金额'),paid=labeledAmount('实付金额');
  if(due!==null&&paid!==null)checkAmounts(due,paid,`应付${due}元与实付${paid}元不一致。`);
  // 时长后的数字若紧接“折”，属于折扣；同时禁止回退截取95或8.5的一部分。
- const tail=text.match(/(?:\d+(?:\.\d+)?\s*(?:个)?月|半年|一年|\d+\s*年)\s*(?:[,，;；。\s]|共|金额|费用|应付|实付|支付|收款|为|是|[:：]|[¥￥])*\s*(-?\d+(?:\.\d+)?)(?![\d.]|\s*(?:折|(?:个\s*)?月|年|天|单)|\s*[-−–+*/×÷=])\s*元?/);
+ const tail=durationText.match(/(?:\d+(?:\.\d+)?\s*(?:个)?月|半年|一年|\d+\s*年)\s*(?:[,，;；。\s]|共|金额|费用|应付|实付|支付|收款|为|是|[:：]|[¥￥])*\s*(-?\d+(?:\.\d+)?)(?![\d.]|\s*(?:折|(?:个\s*)?月|年|天|单)|\s*[-−–+*/×÷=])\s*元?/);
  const yuan=[...text.matchAll(/(-?\d+(?:\.\d+)?)\s*元/g)];
  if(yuan.length===1){if(amount===null)amount=+yuan[0][1];else checkAmounts(amount,+yuan[0][1],'表单金额与备注元金额不一致。');}
  if(amount===null&&tail)amount=+tail[1];
