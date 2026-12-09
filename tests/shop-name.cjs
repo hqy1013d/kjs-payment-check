@@ -15,4 +15,10 @@ assert.equal(parseText('名称\n7 河北家装卫浴\n临时单量升级 ≤300\
 assert.equal(parseText('名称\n服务类型\n临时单量升级\n100单升级300单1个月30元').shopName,null);
 assert.equal(parseText('100单临时升级300单1个月30元').shopName,null);
 assert.equal(parseText('7号家居 临时单量升级 100单升级300单1个月30元').shopName,'7号家居');
+for(const prefix of ['1735/0428','51735/0428','1 735 / 0428']){
+ const p=parseText('店铺名：'+prefix+'魅沫离车品旗舰店\n517570428 魅沫离车品旗舰店 临时单量升级 300单升级1000单5个月286元');assert.equal(p.shopName,'魅沫离车品旗舰店');assert.equal(p.amount,286);assert.equal(p.months,5);
+}
+assert.equal(parseText('店铺名：7号家居\n100单升级300单1个月30元').shopName,'7号家居');
+assert.equal(parseText('店铺名：1688家居专卖店\n100单升级300单1个月30元').shopName,'1688家居专卖店');
+assert.equal(parseText('1735/0428魅沫离车品旗舰店 临时单量升级 ≤1000 300单升级1000单5个月286元').shopName,'魅沫离车品旗舰店');
 console.log('PASS OCR service boundaries, trailing quotes, common suffix typo, labeled shops, hex IDs and unchanged store-name prefixes');

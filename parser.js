@@ -7,7 +7,7 @@ function parseText(raw,options={}){
   if((Number.isInteger(a)&&Math.floor(b+1e-8)===a)||(Number.isInteger(b)&&Math.floor(a+1e-8)===b)){roundingPairs.push([a,b]);return;}
   warnings.push(message);
  };
- function cleanShopName(value){return value.split(/(?:软件(?:线下)?订购(?:\s*[/／]\s*定制)?|临时(?:单.{0,2}|胆量)?升级|服务类型\s*[:：]?|充值版本\s*[:：]?|\s+\d{4}-\d{2}-\d{2})/)[0].replace(/[\s"'“”「」]+$/g,'').replace(/\s*\([a-fA-F0-9]+\)\s*$/,'').trim().replace(/(?:旗艦|旋舰|旋艦)店$/,'旗舰店');}
+ function cleanShopName(value){value=value.replace(/^(\d[\d \t]*[\/\\|][\d \t]+)(?=[\u3400-\u9fffA-Za-z])/,(all,prefix)=>prefix.replace(/\D/g,'').length>=7?'':all);return value.split(/(?:软件(?:线下)?订购(?:\s*[/／]\s*定制)?|临时(?:单.{0,2}|胆量)?升级|服务类型\s*[:：]?|充值版本\s*[:：]?|\s+\d{4}-\d{2}-\d{2})/)[0].replace(/[\s"'“”「」]+$/g,'').replace(/\s*\([a-fA-F0-9]+\)\s*$/,'').trim().replace(/(?:旗艦|旋舰|旋艦)店$/,'旗舰店');}
  const shopMatch=text.match(/(?:^|\n)[ \t]*(?:店铺名称|店铺名|店铺)(?![ \t]*ID)[ \t]*[:：]?[ \t]*(?:\r?\n[ \t]*)?([^\r\n]+)/i);
  const shopLine=shopMatch?shopMatch[1].trim():'';
  const validShop=shopLine&&!/^(?:店铺ID|版本|过期日期|服务类型|充值版本|生效日期|到期日期|应付金额|实付金额|备注)\s*[:：]?/i.test(shopLine);

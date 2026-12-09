@@ -141,7 +141,7 @@ function prepareShopNameLine(image) {
  let left=scan.width,top=scan.height,right=-1,bottom=-1,count=0;
  for(let y=0;y<scan.height;y++)for(let x=0;x<scan.width;x++){
   const i=(y*scan.width+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-  if(b>130&&b-r>45&&g-r>12&&b>=g){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);count++;}
+  if(b>150&&b-r>100&&g-r>35&&b-g>35){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);count++;}
  }
  left=Math.floor(left*image.width/scan.width);right=Math.ceil((right+1)*image.width/scan.width)-1;
  top=Math.floor(top*image.height/scan.height);bottom=Math.ceil((bottom+1)*image.height/scan.height)-1;
