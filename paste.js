@@ -12,6 +12,12 @@ function quickCheck(){
  const node=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e};
  const add=text=>result.append(node('p',text));
  const heading=(title,subtitle)=>{result.append(node('h3',title,'result-title'));if(subtitle)result.append(node('p',subtitle,'result-subtitle'))};
+ // Xiaohongshu service labels also cover upgrades; the actual note decides.
+ if(['full','upgrade'].includes($('pastePlan').value)&&$('pasteText').value.includes('小红书')){
+  const actual=parseText($('pasteText').value);
+  if(actual.mode==='upgrade')$('pastePlan').value='upgrade';
+  else if(actual.mode==='order')$('pastePlan').value='full';
+ }
  const selectedType=$('pastePlan').value;
  $('paymentScopeLabel').hidden=['upgrade','full'].includes(selectedType);
  $('typeHint').textContent=selectedType==='upgrade'?'临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。':selectedType==='multi'?'多店优惠：仅查“多店优惠”价目表（1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。':'大单线下优惠：仅查“大单线下优惠”价目表（半年 / 1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。';

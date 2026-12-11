@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');const {parseText,detectCheckType}=require('../parser.js');
+class Element{constructor(){this.children=[];this.value='';this.dataset={};}set textContent(v){this.text=String(v);this.children=[];}get textContent(){return(this.text||'')+this.children.map(c=>c.textContent).join(' ')}replaceChildren(...children){this.text='';this.children=children;}append(...children){this.children.push(...children);}addEventListener(){}focus(){}}
+const elements={},get=id=>elements[id]||(elements[id]=new Element());const html=fs.readFileSync('index.html','utf8');get('pricing-data').textContent=html.match(/<script id="pricing-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
+const ctx=vm.createContext({parseText,detectCheckType,document:{getElementById:get,createElement:()=>new Element()}});vm.runInContext(html.slice(html.indexOf('const DATA='),html.indexOf("for(const id of ['before','after'])")),ctx);vm.runInContext(fs.readFileSync('paste.js','utf8'),ctx);
+get('pasteGroup').value='full';get('paymentScope').value='offline';get('pastePlan').value='full';
+get('pasteText').value='软件线下订购（小红书）100单升级300单5个月130元';ctx.quickCheck();assert.equal(get('pastePlan').value,'upgrade');assert.equal(get('pasteGroup').value,'full');assert.match(get('pasteResult').textContent,/金额正确/);
+get('pasteText').value='软件线下订购（小红书）100单3个月139元';ctx.quickCheck();assert.equal(get('pastePlan').value,'full');assert.match(get('pasteResult').textContent,/金额正确/);
+get('pastePlan').value='multi';get('pasteText').value='软件线下订购（小红书）100单1年85折330元';ctx.quickCheck();assert.equal(get('pastePlan').value,'multi');assert.match(get('pasteResult').textContent,/金额正确/);
+get('pastePlan').value='full';get('pasteText').value='软件线下订购（小红书）100单升级300单5个月129元';ctx.quickCheck();assert.match(get('pasteResult').textContent,/金额有误/);
+console.log('PASS existing order selection auto-corrected to upgrade, reverse switching, platform retained, manual discount preserved and wrong amount rejected');

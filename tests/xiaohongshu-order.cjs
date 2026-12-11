@@ -30,5 +30,13 @@ for(const text of ['100单1年85折330元','100单12个月8.5折330元']){
 }
 assert.ok(parseText('软件线下订购（小红书）100单3个月85折118元',{plan:'full'}).warnings.some(w=>w.includes('12个月')));
 assert.ok(parseText(discounted.replace('85折','9折'),{plan:'full'}).warnings.some(w=>w.includes('折扣不一致')));
+const upgradeRow='65124b86e1b5df0001a0c308 York Zoom男装旗舰店 软件线下订购（小红书） ≤300 2026-12-11 148天 2026-12-11 | 2027-05-07 130.00 | 130.00 100单升级300单5个月130元';
+assert.equal(detectCheckType(upgradeRow),'upgrade');const upgrade=parseText(upgradeRow,{plan:'upgrade'});assert.equal(upgrade.group,'full');assert.equal(upgrade.warnings.length,0);assert.equal(upgrade.missing.length,0);
+const uq=ctx.quote({...upgrade,paymentScope:'offline'});assert.equal(uq.total,130);assert.equal(ctx.compareAmount(uq,130).valid,true);assert.equal(ctx.compareAmount(uq,129).valid,false);
+for(let months=1;months<=12;months++){
+ const args={mode:'upgrade',before:'100单',after:'300单',months};assert.equal(ctx.quote({...args,group:'full'}).total,ctx.quote({...args,group:'regular'}).total);
+}
+assert.throws(()=>ctx.quote({mode:'upgrade',group:'taobaopay',before:'100单',after:'300单',months:5}),/淘宝代付/);
+console.log('PASS Xiaohongshu upgrade note overrides order label, 5-month amount 130 and upgrade table equivalence across 1–12 months');
 console.log('PASS Xiaohongshu annual discount: 85折, 8.5折, full-price equation, truncation, wrong amount and invalid duration');
 console.log('PASS Xiaohongshu row, hex shop ID, full offline amount 139, all 12 durations, regular-order bulk default retained');
