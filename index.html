@@ -5,7 +5,7 @@
 #pasteResult{background:#f7fafb;border:1px solid #dce6e8;padding:22px;color:#243e47}#pasteResult.good{background:#f2fbf6;border-color:#a4d7bb}#pasteResult.bad{background:#fff5f3;border-color:#efb1a5}#pasteResult.pending{background:#fffbef;border-color:#e7ce84}.result-title{font-size:24px;line-height:1.4;margin:0 0 6px}.good .result-title{color:#17613e}.bad .result-title{color:#a33125}.pending .result-title{color:#805714}.result-subtitle{color:#526a73;margin:0 0 20px}.result-shop{border-bottom:1px solid #dce6e8;padding-bottom:14px;margin-bottom:16px}.result-shop strong{display:block;font-size:18px}.result-shop span{display:block;color:#627780;font-size:14px;margin-top:5px}.result-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.result-meta span{background:#fff;border:1px solid #dce6e8;border-radius:5px;padding:5px 10px;font-size:14px}.result-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 20px}.result-metric{background:white;border:1px solid #dce6e8;padding:14px;border-radius:8px}.result-metric span{display:block;font-size:14px;color:#526a73}.result-metric strong{display:block;margin-top:9px;font-size:26px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.result-calculation{border-top:1px solid #dce6e8;padding-top:16px;margin-top:14px}.result-calculation p{margin:6px 0;color:#526a73}.result-candidate{border:1px solid #dce6e8;border-radius:8px;background:white;padding:16px;margin-top:14px}.result-candidate h4{margin:0 0 8px;font-size:17px}@media(max-width:600px){.result-metrics{grid-template-columns:1fr}.result-metric{display:flex;justify-content:space-between;align-items:center;gap:12px}.result-metric strong{margin:0;font-size:24px}#pasteResult{padding:18px}}
 #ocrHint:empty{display:none}
 </style></head><body>
-<header><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><small>金额核对工具</small><small id="webVersion">网页版：20261211.1</small></div><h1>线下支付核对</h1><p style="margin-bottom:0;color:#c4d7d7">复制一段报价或粘贴充值截图，自动提取信息，检查算得对不对。</p></header>
+<header><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><small>金额核对工具</small><small id="webVersion">网页版：20261211.2</small></div><h1>线下支付核对</h1><p style="margin-bottom:0;color:#c4d7d7">复制一段报价或粘贴充值截图，自动提取信息，检查算得对不对。</p></header>
 <main><section class="card" id="installationPanel" hidden style="margin-bottom:22px"><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="installApp">安装到Mac / Windows</button><button id="prepareOffline">准备离线使用</button></div><p id="installStatus" class="muted">共享网页版 · 202605V2价目表。支持Chrome / Edge桌面安装；首次使用截图识别需下载组件，截图不会上传。每人独立核对，不共享输入记录。</p></section>
 <section class="card" id="pasteZone"><h2>你要核对的内容</h2>
 <label for="pasteText">粘贴文字或截图（Mac：⌘V / Windows：Ctrl+V）</label>
@@ -105,4 +105,547 @@ for(const id of ['group','before','after','months','discount'])$(id).addEventLis
 $('plan').addEventListener('change',()=>{$('discount').value='';configure()});$('actual').addEventListener('input',render);
 for(const [id,next] of [['upgradeTab','upgrade'],['orderTab','order']])$(id).onclick=()=>{mode=next;for(const tab of ['upgradeTab','orderTab'])$(tab).setAttribute('aria-selected',String(tab===id));configure()};
 configure();
-</script><script src="vendor/tesseract/tesseract.min.js?v=20261202.9"></script><script src="offline-ocr.js?v=20261202.12"></script><script src="browser-ocr.js?v=20261209.3"></script><script src="parser.js?v=20261209.3"></script><script src="paste.js?v=20261211.1"></script><script src="install.js?v=20261202.9"></script></body></html>
+</script>
+<!-- WEB_APP_START -->
+<script>
+// offline-ocr.js
+// Expected hashes are generated from this release's bundled, licensed OCR files.
+const OCR_PACK = {"version":"20261202.9","files":[{"url":"vendor/tesseract/tesseract.min.js?v=20261202.9","size":62961,"sha256":"10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b"},{"url":"vendor/tesseract/worker.min.js?v=20261202.9","size":111162,"sha256":"19c07202e8cd619b698be3483351958db66b1310f8dbcf1205075aade4c269fe"},{"url":"vendor/core/tesseract-core-lstm.wasm.js","size":3954181,"sha256":"775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687"},{"url":"vendor/core/tesseract-core-lstm.wasm","size":2871085,"sha256":"220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b"},{"url":"vendor/core/tesseract-core-simd-lstm.wasm.js","size":3954569,"sha256":"9d7c43fb206dc9f48475228b46bf35f888fa9e6259da2e67d5a75c77049f2dc7"},{"url":"vendor/core/tesseract-core-simd-lstm.wasm","size":2871377,"sha256":"187d76742dfc0d8929f0b49a619f145bb6370730776c7bd0d3e20c6b2098808d"},{"url":"vendor/languages/chi_sim.traineddata.gz","size":20159757,"sha256":"59388039851e4d1293d729c183fd8c1fa9bbbb959eed996e945024671e68c1d6"},{"url":"vendor/languages/eng.traineddata.gz","size":10923060,"sha256":"ed350f3752f81ee8f38769edc14d92d997dababe23b565c59879372cc46a2468"}]}; // generated by tools/build-ocr-pack.py
+const OCR_IMPORT_CACHE = 'kjs-ocr-import-v1';
+// Change this only when the actual engine/models change, not for UI releases.
+const OCR_ASSET_CACHE = 'kjs-ocr-assets-tess6-model4-v1';
+let ocrPersistenceNotice = '';
+function getOCRPersistenceNotice() { return ocrPersistenceNotice; }
+async function readImportedOCRModel(code) {
+  if (!('caches' in globalThis)) return undefined;
+  try {
+    const url = new URL(`vendor/languages/${code}.traineddata.gz`, location.href).href;
+    const previous = typeof caches.keys === 'function' ? (await caches.keys()).filter(name => /^kjs-payment-v\d+$/.test(name)).reverse() : [];
+    for (const name of [OCR_IMPORT_CACHE, OCR_ASSET_CACHE, ...previous]) {
+      const cache = await caches.open(name);
+      const response = await cache.match(url);
+      if (!response) continue;
+      const data = new Uint8Array(await response.arrayBuffer());
+      if (name !== OCR_IMPORT_CACHE && name !== OCR_ASSET_CACHE) await rememberOCRModel(code, data);
+      return { code, data };
+    }
+  } catch (_) { /* Normal online loading remains available if storage is unavailable. */ }
+}
+async function rememberOCRModel(code, data) {
+  const expected = OCR_PACK.files.find(file => file.url === `vendor/languages/${code}.traineddata.gz`);
+  if (!expected || data.length !== expected.size) throw new Error('识别模型下载不完整，请重新尝试或导入离线识别包');
+  if (globalThis.crypto?.subtle) {
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+    if (Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('') !== expected.sha256) throw new Error('识别模型校验失败，请重新尝试或导入离线识别包');
+  }
+  try {
+    const cache = await caches.open(OCR_ASSET_CACHE);
+    await cache.put(new URL(expected.url, location.href).href, new Response(data, { headers: { 'Content-Type': 'application/gzip' } }));
+  } catch (_) {
+    ocrPersistenceNotice = '当前浏览器未能保存模型缓存，下次可能需要重新加载；请使用正常浏览窗口并检查网站存储是否可用。';
+  }
+}
+async function importOCRPackage(file, report = () => {}) {
+  if (!('caches' in globalThis) || !crypto?.subtle) throw new Error('当前浏览器无法保存离线组件，请使用正常窗口中的Chrome或Edge打开共享网址');
+  if (!file || file.size > 70 * 1024 * 1024) throw new Error('请选择解压后的 .kjsocr 离线识别包，文件须小于70MB');
+  const prefix = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const magic = new TextDecoder().decode(prefix.slice(0, 8));
+  if (magic !== 'KJSOCR1\n' || prefix.length !== 12) throw new Error('文件格式不正确，请先解压下载包，再选择其中的 .kjsocr 文件');
+  const length = new DataView(prefix.buffer, prefix.byteOffset, prefix.byteLength).getUint32(8, true);
+  if (!length || length > 20000 || length + 12 > file.size) throw new Error('离线识别包不完整，请重新复制或下载');
+  let manifest;
+  try { manifest = JSON.parse(await file.slice(12, 12 + length).text()); }
+  catch (_) { throw new Error('离线识别包信息损坏，请重新复制或下载'); }
+  if (manifest.version !== OCR_PACK.version || !Array.isArray(manifest.files) || manifest.files.length !== OCR_PACK.files.length) throw new Error('离线识别包版本不匹配，请使用页面提供的下载包');
+  let offset = 12 + length;
+  const entries = [];
+  // Validate all bytes against trusted hashes before modifying the persistent cache.
+  for (let i = 0; i < OCR_PACK.files.length; i++) {
+    const expected = OCR_PACK.files[i], actual = manifest.files[i];
+    if (actual.url !== expected.url || actual.size !== expected.size || actual.sha256 !== expected.sha256 || offset + actual.size > file.size) throw new Error('离线识别包内容不匹配或不完整，请重新复制或下载');
+    report(`正在校验离线识别包 ${i + 1}/${OCR_PACK.files.length}…`);
+    const blob = file.slice(offset, offset + actual.size);
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
+    const hash = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+    if (hash !== expected.sha256) throw new Error('离线识别包文件损坏，请重新复制或下载');
+    entries.push({ ...expected, blob });
+    offset += actual.size;
+  }
+  if (offset !== file.size) throw new Error('离线识别包大小不匹配，请使用原始 .kjsocr 文件');
+  const cache = await caches.open(OCR_IMPORT_CACHE);
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    report(`正在保存离线识别组件 ${i + 1}/${entries.length}…`);
+    const type = entry.url.includes('.wasm?') || entry.url.endsWith('.wasm') ? 'application/wasm' : entry.url.includes('.js') ? 'application/javascript' : 'application/gzip';
+    await cache.put(new URL(entry.url, location.href).href, new Response(entry.blob, { headers: { 'Content-Type': type, 'Content-Length': String(entry.size) } }));
+  }
+  return entries.length;
+}
+const offlineOCRInput = document.getElementById('offlineOCRFile');
+if (offlineOCRInput) offlineOCRInput.onchange = async () => {
+  const file = offlineOCRInput.files[0];
+  if (!file) return;
+  const status = document.getElementById('offlineOCRStatus');
+  offlineOCRInput.disabled = true;
+  cancelOCR();
+  try {
+    await importOCRPackage(file, message => { status.textContent = message; });
+    if ('serviceWorker' in navigator) {
+      let timer;
+      try {
+        await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('组件已保存，但网页离线服务尚未就绪，请关闭并重新打开当前网址后使用')), 12000); })
+        ]);
+      } finally { clearTimeout(timer); }
+    }
+    status.textContent = '离线识别包已导入。请重新粘贴或选择截图；本机将使用导入的模型和引擎。请保留下载包，清理浏览器网站数据后需重新导入。';
+    document.getElementById('ocrHint').textContent = '离线识别组件已就绪，请重新粘贴截图。';
+  } catch (error) { status.textContent = '导入未完成：' + error.message; }
+  finally { offlineOCRInput.disabled = false; offlineOCRInput.value = ''; }
+};
+
+;
+// browser-ocr.js
+// OCR runs locally; only the application and language models are downloaded.
+let ocrLibraryPromise;
+function ensureOCRLibrary(){
+ if(typeof Tesseract!=='undefined')return Promise.resolve();
+ if(!ocrLibraryPromise)ocrLibraryPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');let timer;
+  const fail=()=>{clearTimeout(timer);script.remove();reject(new Error('识别组件加载超时或失败，请重试或导入离线识别包'));};
+  script.src=new URL('vendor/tesseract/tesseract.min.js?v=20261202.9',document.baseURI).href;script.async=true;
+  script.onload=()=>{clearTimeout(timer);if(typeof Tesseract==='undefined')fail();else resolve();};script.onerror=fail;
+  timer=setTimeout(fail,30000);document.head.append(script);
+ }).catch(error=>{ocrLibraryPromise=undefined;throw error;});
+ return ocrLibraryPromise;
+}
+let ocrSession;
+function ocrHint(text) {
+  document.getElementById('ocrHint').textContent = text;
+  const result = document.getElementById('pasteResult');
+  if (result?.dataset?.ocrPending === 'true') result.textContent = text;
+}
+function cancelOCR() {
+  const session = ocrSession;
+  if (!session) return;
+  ocrSession = undefined;
+  session.closed = true;
+  session.controller.abort();
+  session.reject(new Error('本次截图识别已取消'));
+  if (session.worker) void session.worker.terminate().catch(() => {});
+}
+function cancelActiveOCR(){if(ocrSession?.busy)cancelOCR();}
+function ocrDeadline(session, operation, ms, message) {
+  let timer;
+  return Promise.race([
+    operation, session.failure,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+async function loadOCRLanguage(session, code, label) {
+  if (typeof readImportedOCRModel === 'function') {
+    const imported = await readImportedOCRModel(code);
+    if (session.closed) throw new Error('本次截图识别已取消');
+    if (imported) { ocrHint(`已读取本机缓存的${label}模型，无需下载…`); return imported; }
+  }
+  const sources = [
+    new URL(`vendor/languages/${code}.traineddata.gz`, location.href).href,
+    `https://tessdata.projectnaptha.com/4.0.0/${code}.traineddata.gz`
+  ];
+  let lastError;
+  for (let attempt = 0; attempt < sources.length; attempt++) {
+    if (session.closed) throw new Error('本次截图识别已取消');
+    try { return await downloadOCRLanguage(session, sources[attempt], code, label, attempt); }
+    catch (error) { lastError = error; }
+  }
+  throw lastError;
+}
+async function downloadOCRLanguage(session, url, code, label, attempt) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  session.controller.signal.addEventListener('abort', abort, { once: true });
+  if (session.controller.signal.aborted) abort();
+  let idleTimer;
+  const resetIdle = () => {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(abort, 45000);
+  };
+  const totalTimer = setTimeout(abort, 120000);
+  resetIdle();
+  try {
+    if (!session.closed) ocrHint(`${attempt ? '主站下载未完成，已切换备用下载源。' : ''}正在连接${label}模型下载，请稍等…`);
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error(`${label}模型下载失败（HTTP ${response.status}）`);
+    const total = Number(response.headers.get('content-length'));
+    const chunks = [];
+    let size = 0;
+    const progress = () => {
+      if (!session.closed) ocrHint(`${attempt ? '已切换备用下载源，' : ''}正在下载${label}识别模型：${(size / 1048576).toFixed(1)}${total ? ' / ' + (total / 1048576).toFixed(1) : ''} MB；首次使用请保持页面打开…`);
+    };
+    progress();
+    if (response.body) {
+      const reader = response.body.getReader();
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        chunks.push(value); size += value.length; resetIdle(); progress();
+      }
+    } else {
+      const value = new Uint8Array(await response.arrayBuffer());
+      chunks.push(value); size = value.length;
+    }
+    const data = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) { data.set(chunk, offset); offset += chunk.length; }
+    if (!size) throw new Error(`${label}识别模型为空`);
+    if (typeof rememberOCRModel === 'function') await rememberOCRModel(code, data);
+    return { code, data };
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error(`${label}识别模型下载中断或超时，主站和备用下载源均未能完成加载；请检查网络后重试，也可粘贴文字核对`);
+    throw error;
+  } finally {
+    clearTimeout(idleTimer); clearTimeout(totalTimer);
+    session.controller.signal.removeEventListener('abort', abort);
+  }
+}
+function getOCRSession() {
+  if (ocrSession) return ocrSession;
+  const session = { controller: new AbortController(), closed: false, busy: false };
+  session.failure = new Promise((_, reject) => { session.reject = reject; });
+  session.failure.catch(() => {});
+  ocrSession = session;
+  session.ready = ocrDeadline(session, (async () => {
+    ocrHint('正在加载截图识别组件…');
+    await ensureOCRLibrary();
+    if(session.closed)throw new Error('本次截图识别已取消');
+    // Avoid IndexedDB language-cache hangs. The service worker caches downloads.
+    const langs = [];
+    langs.push(await loadOCRLanguage(session, 'chi_sim', '中文'));
+    langs.push(await loadOCRLanguage(session, 'eng', '英文'));
+    if (session.closed) throw new Error('本次截图识别已取消');
+    ocrHint('模型下载完成，正在启动本机识别引擎…');
+    return ocrDeadline(session, Tesseract.createWorker(langs, 1, {
+      workerPath: new URL('vendor/tesseract/worker.min.js?v=20261202.9', location.href).href,
+      corePath: new URL('vendor/core/', location.href).href,
+      workerBlobURL: false,
+      cacheMethod: 'none',
+      errorHandler: error => session.reject(new Error(String(error))),
+      logger: message => {
+        if (session.closed) return;
+        if (message.status === 'recognizing text') ocrHint(`正在本机识别截图 ${Math.round(message.progress * 100)}%…`);
+        else if (message.status === 'initializing api') ocrHint('正在初始化中文和英文识别模型…');
+      }
+    }).then(worker => {
+      session.worker = worker;
+      if (session.closed) { void worker.terminate().catch(() => {}); throw new Error('本次截图识别已取消'); }
+      return worker;
+    }), 90000, '识别引擎启动超过90秒，请重新粘贴截图重试');
+  })(), 480000, '识别组件加载超过8分钟，请检查网络后重新粘贴截图');
+  return session;
+}
+async function prepareScreenshot(file) {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const scale = Math.min(2, 4000 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  } finally { bitmap.close(); }
+}
+function prepareShopNameLine(image) {
+ const scanScale=Math.min(1,1400/image.width,Math.sqrt(600000/(image.width*image.height)));
+ let scan=image;
+ if(scanScale<1){scan=document.createElement('canvas');scan.width=Math.max(1,Math.floor(image.width*scanScale));scan.height=Math.max(1,Math.floor(image.height*scanScale));scan.getContext('2d').drawImage(image,0,0,image.width,image.height,0,0,scan.width,scan.height);}
+ const pixels=scan.getContext('2d').getImageData(0,0,scan.width,scan.height).data;
+ let left=scan.width,top=scan.height,right=-1,bottom=-1,count=0;
+ for(let y=0;y<scan.height;y++)for(let x=0;x<scan.width;x++){
+  const i=(y*scan.width+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+  if(b>150&&b-r>100&&g-r>35&&b-g>35){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);count++;}
+ }
+ left=Math.floor(left*image.width/scan.width);right=Math.ceil((right+1)*image.width/scan.width)-1;
+ top=Math.floor(top*image.height/scan.height);bottom=Math.ceil((bottom+1)*image.height/scan.height)-1;
+ const width=right-left+1,height=bottom-top+1;
+ // Accept one short blue hyperlink line; ignore focus borders and multi-row images.
+ if(count<12||left>image.width*.4||width>image.width*.7||height>90||height>image.height*.65||height>width*.4||width<15)return null;
+ const scale=Math.min(4,64/height),padding=16;
+ const canvas=document.createElement('canvas');canvas.width=Math.ceil(width*scale)+padding*2;canvas.height=Math.ceil(height*scale)+padding*2;
+ const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,left,top,width,height,padding,padding,width*scale,height*scale);
+ const line=ctx.getImageData(0,0,canvas.width,canvas.height);
+ for(let i=0;i<line.data.length;i+=4){const gray=255-Math.min(255,Math.max(0,(line.data[i+2]-line.data[i])*1.7));line.data[i]=line.data[i+1]=line.data[i+2]=gray;line.data[i+3]=255;}
+ ctx.putImageData(line,0,0);return canvas;
+}
+async function recognizeLocally(file) {
+  // Replace unfinished work instead of queuing behind a stalled screenshot.
+  if (ocrSession?.busy) cancelOCR();
+  const session = getOCRSession();
+  session.busy = true;
+  try {
+    const worker = await session.ready;
+    ocrHint('正在处理截图，请稍等…');
+    const image = await ocrDeadline(session, prepareScreenshot(file), 15000, '截图读取超时，请重新选择图片');
+    const { data } = await ocrDeadline(session, worker.recognize(image), 90000, '截图识别超过90秒，请裁剪截图后重试');
+    await new Promise(resolve=>setTimeout(resolve,0));
+    const shopLine=typeof parseText==='function'&&parseText(data.text).shopName?prepareShopNameLine(image):null;
+    if(shopLine){
+      ocrHint('正在精细识别店铺名称…');
+      try {
+        const result=await ocrDeadline(session,worker.recognize(shopLine,{tessedit_pageseg_mode:'13'}),15000,'店铺名称精细识别超时');
+        const name=result.data.text.normalize('NFKC').replace(/\s+/g,'').replace(/^["“”'|]+|["“”'|]+$/g,'');
+        if(result.data.confidence>=80&&name.length>=2&&name.length<=80&&!/服务类型|订购|升级|[<>≤=]/.test(name))return '店铺名：'+name+'\n'+data.text;
+      } catch(error) { if(session.closed)throw error; cancelOCR(); }
+    }
+    return data.text;
+  } catch (error) {
+    if (ocrSession === session) cancelOCR();
+    throw error;
+  } finally { session.busy = false; }
+}
+
+;
+// parser.js
+(function(root){
+function parseText(raw,options={}){
+ const text=raw.normalize('NFKC').replace(/([\u3400-\u9fff])[ \t]+(?=[\u3400-\u9fff])/g,'$1').replace(/(?<![\d,])\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![\d,])/g,value=>value.replace(/,/g,'')).replace(/[≤≦]/g,'');
+ const warnings=[], missing=[], roundingPairs=[];
+ const checkAmounts=(a,b,message)=>{
+  if(a===b)return;
+  if((Number.isInteger(a)&&Math.floor(b+1e-8)===a)||(Number.isInteger(b)&&Math.floor(a+1e-8)===b)){roundingPairs.push([a,b]);return;}
+  warnings.push(message);
+ };
+ function cleanShopName(value){value=value.replace(/^(\d[\d \t]*[\/\\|][\d \t]+)(?=[\u3400-\u9fffA-Za-z])/,(all,prefix)=>prefix.replace(/\D/g,'').length>=7?'':all);return value.split(/(?:软件(?:线下)?订购(?:\s*[/／]\s*定制)?|临时(?:单.{0,2}|胆量)?升级|服务类型\s*[:：]?|充值版本\s*[:：]?|\s+\d{4}-\d{2}-\d{2})/)[0].replace(/[\s"'“”「」]+$/g,'').replace(/\s*\([a-fA-F0-9]+\)\s*$/,'').trim().replace(/(?:旗艦|旋舰|旋艦)店$/,'旗舰店');}
+ const shopMatch=text.match(/(?:^|\n)[ \t]*(?:店铺名称|店铺名|店铺)(?![ \t]*ID)[ \t]*[:：]?[ \t]*(?:\r?\n[ \t]*)?([^\r\n]+)/i);
+ const shopLine=shopMatch?shopMatch[1].trim():'';
+ const validShop=shopLine&&!/^(?:店铺ID|版本|过期日期|服务类型|充值版本|生效日期|到期日期|应付金额|实付金额|备注)\s*[:：]?/i.test(shopLine);
+ const trailingId=validShop?shopLine.match(/\s*\((\d+)\)\s*$/):null;
+ const explicitId=text.match(/(?:^|\n)[ \t]*店铺\s*ID[ \t]*[:：]?[ \t]*(?:\r?\n[ \t]*)?(\d+)/i);
+ let shopName=validShop?cleanShopName(shopLine):null;
+ let shopId=explicitId?explicitId[1]:trailingId?trailingId[1]:null;
+ const tableShop=text.match(/(?:^|\n)[ \t]*([a-fA-F0-9]{8,}|\d{5,})[ \t]+([^\r\n\t]+)/);
+ if(!shopName&&tableShop){shopName=cleanShopName(tableShop[2]);shopId=shopId||tableShop[1]}
+ // Cropped rows may have no complete shop ID. Use the name immediately before
+ // an explicit service type, without treating a truncated ID as a real ID.
+ if(!shopName){
+  const lines=text.split(/\r?\n/),service=/软件(?:线下)?订购|临时(?:单.{0,2}|胆量)?升级/;
+  for(let i=0;i<lines.length;i++){
+   const at=lines[i].search(service);if(at<0)continue;
+   let candidate=(lines[i].slice(0,at).trim()||lines[i-1]||'').trim();
+   const clipped=candidate.match(/(?:^|\s)\d{1,4}[ \t|｜]+(.+)$/);
+   if(clipped)candidate=clipped[1];
+   candidate=cleanShopName(candidate).replace(/^[|｜"“”'\s]+/,'').trim();
+   if(!candidate||candidate.length>80||!/[\u3400-\u9fffA-Za-z]/.test(candidate)||/^(?:名称|服务类型|充值版本|备注|版本|周期|店铺\s*ID|店铺名称|店铺名|应付|实付|生效|到期|过期|图片|\d+\s*(?:单|月|天|个))/.test(candidate)||/\d{4}[-/.]\d/.test(candidate))continue;
+   shopName=candidate;break;
+  }
+ }
+ const group=/小红书/.test(text)?'full':/淘宝代付/.test(text)?'taobaopay':/(?<!\d)1688(?!\d)/.test(text)?'1688':/京东/.test(text)?'jd':/常规|淘宝|拼多多|抖店|快手|微信/.test(text)?'regular':null;
+ const differenceExpression=text.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
+ const fullExpression=group==='full'?text.match(/(?<![\d.])(\d+(?:\.\d+)?)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/):null;
+ const expression=differenceExpression||(fullExpression?Object.assign([fullExpression[0],fullExpression[1],'0',fullExpression[2],fullExpression[3]],{index:fullExpression.index}):null);
+ const formula=expression?{original:+expression[1],base:+expression[2],discount:+expression[3],amount:expression[4]===undefined?null:+expression[4]}:null;
+ const detectedMode=/升级/.test(text)?'upgrade':/订购|续订|新订/.test(text)||formula?'order':null;
+ const selectedMode=options.plan==='upgrade'?'upgrade':['multi','bulk','full'].includes(options.plan)?'order':null;
+ const mode=selectedMode||detectedMode;
+ if(selectedMode&&detectedMode&&selectedMode!==detectedMode)warnings.push('所选核对类型与文字业务类型不一致，请切换核对类型或修正文字。');
+ let before=null,after=null;
+ const up=text.match(/(\d+)\s*单?\s*(?:临时)?升级\s*(?:到|至|为|成)?\s*(\d+)\s*单?/);
+ if(up){before=up[1]+'单';after=up[2]+'单'}
+ if(!before){const b=text.match(/升级前(?:版本)?\s*[:：]?\s*(\d+)\s*单?/);if(b)before=b[1]+'单'}
+ if(!after){const a=text.match(/(?:升级后(?:版本)?|充值版本|订购(?:版本)?|续订(?:版本)?|新订(?:版本)?)\s*[:：]?\s*(\d+)\s*单?/);if(a)after=a[1]+'单'}
+ if(!after&&mode==='order'){const a=text.match(/(?:日均\s*)?(\d+)\s*单/);if(a)after=a[1]+'单'}
+ // 充值页面的“当前版本”可能已被充值覆盖；不将其推断为升级前版本。
+ // Normalize Chinese numerals only in the duration parsing view, never in names.
+ const chineseNumber=value=>{
+  const digits={'零':0,'〇':0,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+  if(value.includes('十')){const parts=value.split('十');if(parts.length!==2||parts.some(part=>part.length>1))return value;return (parts[0]?digits[parts[0]]:1)*10+(parts[1]?digits[parts[1]]:0);}
+  return Number([...value].map(char=>digits[char]).join(''));
+ };
+ const durationText=(shopName?text.replace(shopName,''):text).replace(/([零〇一二两三四五六七八九十]+)\s*((?:个\s*)?(?:月|季度)|年)/g,(_,number,unit)=>chineseNumber(number)+unit);
+ const spans=[...durationText.matchAll(/(\d+(?:\.\d+)?)\s*(?:个)?月|半年|一年|(?<!\d)(\d{1,2})\s*年(?![-/.])|([1-4一二三四])(?:个)?季度|一季/g)].map(m=>m[0]==='半年'?6:m[0]==='一年'?12:m[0]==='一季'?3:m[3]?(Number(m[3])||'一二三四'.indexOf(m[3])+1)*3:m[2]?+m[2]*12:+m[1]);
+ let months=spans[0]||null;if(new Set(spans).size>1)warnings.push('文字中有多个不同时长，请核实。');
+ const dateAt=label=>{const m=text.match(new RegExp(label+'\\s*[:：]?\\s*(\\d{4})[-/.年](\\d{1,2})[-/.月](\\d{1,2})'));if(!m)return null;const a=m.slice(1).map(Number),d=new Date(Date.UTC(a[0],a[1]-1,a[2]));return d.getUTCFullYear()===a[0]&&d.getUTCMonth()===a[1]-1&&d.getUTCDate()===a[2]?a:null};
+ const start=dateAt('生效日期'),end=dateAt('到期日期');
+ if(start&&end){const span=(end[0]-start[0])*12+end[1]-start[1];if(span>0&&start[2]===end[2]){if(months&&months!==span)warnings.push(`备注时长${months}个月，与生效至到期日期${span}个月不一致。`);else months=span}else warnings.push('生效与到期日期不是正向的整月周期，暂不能自动按月核对。')}
+ const labeledAmount=label=>{const m=text.match(new RegExp(label+'\\s*[:：]?\\s*[¥￥]?\\s*(-?\\d+(?:\\.\\d+)?)'));return m?Number(m[1]):null};
+ let amount=labeledAmount('实付金额');if(amount===null)amount=labeledAmount('应付金额');
+ const upgradeEquation=mode==='upgrade'?text.slice(up?up.index:0).match(/(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/):null;
+ const prefixEnd=formula?expression.index:up?up.index:null;
+ const tableRegion=prefixEnd!==null?text.slice(0,prefixEnd):text;
+ const tablePairs=[...tableRegion.matchAll(/(?<![\d./-])(\d+(?:\.\d{1,2})?)\s*[|｜Il]\s*(\d+(?:\.\d{1,2})?)(?![\d./-])|(?<![\d.])(\d+\.\d{2})\s+(\d+\.\d{2})(?!\d)/g)];
+ if(tablePairs.length===1){
+  const values=tablePairs[0].slice(1).filter(value=>value!==undefined).map(Number);
+  checkAmounts(values[0],values[1],'表格两列支付金额不一致，请核实。');
+  if(amount!==null)checkAmounts(amount,values[1],'表格支付金额与标注的付款金额不一致。');
+  if(amount===null)amount=values[1];
+ }
+ if(amount===null&&formula)amount=formula.amount;
+ if(upgradeEquation){
+  const equationAmount=+upgradeEquation[3];
+  if(amount!==null)checkAmounts(amount,equationAmount,`表单金额${amount}元与升级算式结果${equationAmount}元不一致。`);
+  if(amount===null)amount=equationAmount;
+ }
+ const due=labeledAmount('应付金额'),paid=labeledAmount('实付金额');
+ if(due!==null&&paid!==null)checkAmounts(due,paid,`应付${due}元与实付${paid}元不一致。`);
+ // 时长后的数字若紧接“折”，属于折扣；同时禁止回退截取95或8.5的一部分。
+ const tail=durationText.match(/(?:\d+(?:\.\d+)?\s*(?:个)?月|半年|一年|\d+\s*年)\s*(?:[,，;；。\s]|共|金额|费用|应付|实付|支付|收款|为|是|[:：]|[¥￥])*\s*(-?\d+(?:\.\d+)?)(?![\d.]|\s*(?:折|(?:个\s*)?月|年|天|单)|\s*[-−–+*/×÷=])\s*元?/);
+ const yuan=[...text.matchAll(/(-?\d+(?:\.\d+)?)\s*元/g)];
+ if(yuan.length===1){if(amount===null)amount=+yuan[0][1];else checkAmounts(amount,+yuan[0][1],'表单金额与备注元金额不一致。');}
+ if(amount===null&&tail)amount=+tail[1];
+ if(tail&&amount!==null)checkAmounts(+tail[1],amount,`文字金额${tail[1]}元与表单金额${amount}元不一致。`);
+ const d=text.match(/(?<![\d.])(95|92|85|9\.5|9\.2|8\.5|9|8)(?:\s*)折/);const discount=d?(+d[1]>10?+d[1]/100:+d[1]/10):formula?formula.discount:null;
+ let plan=/多店/.test(text)?'multi':/大单/.test(text)?'bulk':/原价|无优惠|不打折/.test(text)?'none':null;
+ if(['multi','bulk'].includes(options.plan)){if(plan&&plan!==options.plan)warnings.push('选择的优惠方案与文字不一致。');plan=options.plan}
+ if(!plan&&formula)plan='formula';
+ if(formula&&d&&Math.abs(discount-formula.discount)>1e-8)warnings.push('文字折扣与备注算式折扣不一致。');
+ if(formula&&amount!==null&&formula.amount!==null)checkAmounts(amount,formula.amount,'表单金额与备注算式结果不一致。');
+ if(mode==='order'&&!plan&&!discount)plan='none';
+ if(mode==='order'&&group==='full'&&discount){if(!plan)plan='fullDiscount';if(months!==12)warnings.push('小红书订购优惠仅支持12个月，请确认周期或取消折扣。');}
+ if(mode==='order'&&discount&&!plan)missing.push('优惠类型（多店或大单）');
+ if(mode==='order'&&plan!=='none'&&!discount)missing.push('折扣');
+ if(mode==='upgrade'&&discount)warnings.push('升级文字包含折扣，原表升级公式未规定折扣处理，需人工确认。');
+ if(!mode)missing.push('业务类型（升级或订购）');
+ if(mode==='upgrade'&&!before)missing.push('升级前版本');
+ if(!after)missing.push(mode==='order'?'订购版本':'升级后版本');
+ if(!months)missing.push('时长');else if(!Number.isInteger(months)||months<1||months>12)warnings.push('时长须为1至12个月。');
+ if(amount===null)missing.push('待核对金额');else if(amount<0||Math.abs(amount*100-Math.round(amount*100))>1e-6)warnings.push('金额须为非负数，最多两位小数。');
+ return {mode,group,before,after,months,amount,plan,discount,missing,warnings,start,end,shopName,shopId,formula,roundingPairs};
+}
+function detectCheckType(raw){
+ const parsed=parseText(raw);
+ if(parsed.mode==='upgrade')return 'upgrade';
+ if(parsed.mode==='order')return parsed.group==='full'?'full':'bulk';
+ return null;
+}
+if(typeof module!=='undefined')module.exports={parseText,detectCheckType};else {root.parseText=parseText;root.detectCheckType=detectCheckType;}
+})(globalThis);
+
+;
+// paste.js
+const groupNames={regular:'常规平台',jd:'京东','1688':'1688',full:'小红书',taobaopay:'淘宝代付'};
+let imageURL=null, imageTask=0;
+function autoSelectCheckType(){
+ const detected=detectCheckType($('pasteText').value);
+ if(detected)$('pastePlan').value=detected;
+ const platform=parseText($('pasteText').value).group;
+ if(detected)$('pasteGroup').value=platform||'regular';
+ if(detected==='full')$('paymentScope').value='offline';
+}
+function quickCheck(){
+ const result=$('pasteResult');delete result.dataset.ocrPending;result.replaceChildren();result.className='status';
+ const node=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e};
+ const add=text=>result.append(node('p',text));
+ const heading=(title,subtitle)=>{result.append(node('h3',title,'result-title'));if(subtitle)result.append(node('p',subtitle,'result-subtitle'))};
+ // Xiaohongshu service labels also cover upgrades; the actual note decides.
+ if(['full','upgrade'].includes($('pastePlan').value)&&$('pasteText').value.includes('小红书')){
+  const actual=parseText($('pasteText').value);
+  if(actual.mode==='upgrade')$('pastePlan').value='upgrade';
+  else if(actual.mode==='order')$('pastePlan').value='full';
+ }
+ const selectedType=$('pastePlan').value;
+ $('paymentScopeLabel').hidden=['upgrade','full'].includes(selectedType);
+ $('typeHint').textContent=selectedType==='upgrade'?'临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。':selectedType==='multi'?'多店优惠：仅查“多店优惠”价目表（1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。':'大单线下优惠：仅查“大单线下优惠”价目表（半年 / 1年）。差价优惠按（版本原价 − 最低版本价）× 折扣，向下取整至元。';
+ if(selectedType==='full')$('typeHint').textContent='小红书线下订购：1至12个月按全额核对；12个月可按备注折扣核对全额优惠，不扣除线上基础版费用。';
+ if(selectedType==='order')$('typeHint').textContent='已识别为软件订购/定制；请根据实际优惠资格选择多店优惠或大单线下优惠。';
+ if(!$('pasteText').value.trim()){heading('等待核对','粘贴一段报价或截图，即可查看应收金额和差额。');return}
+ if(selectedType==='order'){result.className='status pending';heading('已识别：软件订购/定制','截图已自动切换为订购业务。备注未注明多店还是大单优惠，请在“核对类型”中选择实际优惠方案后核对。');return}
+ const parsed=parseText($('pasteText').value,{plan:selectedType}),override=$('pasteGroup').value;
+ if(override&&parsed.group&&override!==parsed.group)parsed.warnings.push('补选平台与文字中的平台不一致，请先核实。');
+ const group=override||parsed.group;
+ const context=()=>{
+  if(parsed.shopName){const shop=node('div',undefined,'result-shop');shop.append(node('strong','店铺名：'+parsed.shopName));result.append(shop)}
+  const meta=node('div',undefined,'result-meta');
+  for(const text of [selectedType==='upgrade'?'临时升级':selectedType==='full'?'小红书线下订购':selectedType==='multi'?'多店优惠':'大单线下优惠',parsed.after?(parsed.before?parsed.before+' → ':'')+parsed.after:null,parsed.months?parsed.months+'个月':null,group?groupNames[group]:null,parsed.discount?discountText(parsed.discount):null,parsed.mode==='order'?($('paymentScope').value==='offline'?'仅线下支付':'含基础版总额'):null])if(text)meta.append(node('span',text));result.append(meta);
+ };
+ if(parsed.missing.length||parsed.warnings.length){result.className='status pending';heading('暂无法核对','请先补全或确认以下信息，当前不作金额正确与否的判断。');context();if(parsed.missing.length)add('需要补充：'+parsed.missing.join('、'));parsed.warnings.forEach(add);add('可直接修改上方识别文字，再点击“核对金额”。');return}
+ const groups=group?[group]:parsed.mode==='upgrade'?['regular','jd','1688']:['regular','jd','1688','full','taobaopay'];
+ if(!group){result.className='status pending';heading('请选择平台后确认','以下分别按各计价组试算，不作为最终核对结论。');context()}
+ for(const g of groups){try{
+  if(!DATA.versions.includes(parsed.after)||(parsed.mode==='upgrade'&&!DATA.versions.includes(parsed.before)))throw Error('版本不在原表价格清单中。');
+  const q=quote({...parsed,group:g,paymentScope:$('paymentScope').value}),comparison=compareAmount(q,parsed.amount),diff=comparison.diff;
+  if((parsed.roundingPairs||[]).some(pair=>pair.some(value=>!compareAmount(q,value).valid)))throw Error('表格与备注金额不一致，且并非同一计算结果的保留小数与取整两种金额。');
+  if(group){
+   result.className='status '+(diff===0?'good':'bad');
+   heading(diff===0?'✓ 金额正确':`金额有误 · ${diff>0?'多算':'少算'} ${money(Math.abs(diff)/100)}`,diff===0?'金额正确，本次采用：'+comparison.basis+'。':`你填写了 ${money(parsed.amount)}，按价格表应为 ${money(comparison.reference)}。`);
+   context();
+   const metrics=node('div',undefined,'result-metrics');for(const [label,value] of [['应收金额（本次口径）',comparison.reference],['你填写的金额',parsed.amount],[diff>0?'多算金额':diff<0?'少算金额':'差额',Math.abs(diff)/100]]){const metric=node('div',undefined,'result-metric');metric.append(node('span',label),node('strong',money(value)));metrics.append(metric)}result.append(metrics);
+   const calc=node('div',undefined,'result-calculation');calc.append(node('strong','计算明细'),node('p',q.formula));if(comparison.allowed.length>1)calc.append(node('p','两种金额均可接受：'+comparison.allowed.map(money).join(' 或 ')+'；仅接受保留两位小数或直接舍掉小数，不按任意差额容差判断。'));result.append(calc);
+  }else{const candidate=node('div',undefined,'result-candidate');candidate.append(node('h4',groupNames[g]),node('p',`可接受 ${comparison.allowed.map(money).join(' 或 ')} · ${diff===0?'与填写金额一致':(diff>0?'多算 ':'少算 ')+money(Math.abs(diff)/100)}`),node('p',q.formula));result.append(candidate)}
+ }catch(error){if(group){result.className='status pending';heading('暂无法核对','此项未生成金额结论。');context()}add(`${groupNames[g]}：${error.message}`)}}
+ if(parsed.mode==='order'&&parsed.plan==='none')add('以上按原价订购核对；如有优惠，请在文字中注明“多店优惠95折”或“大单优惠9折”等。');
+ if(parsed.mode==='order'&&parsed.plan!=='none')add('优惠资格需另行确认，此处仅核对金额。');
+}
+async function recognizeImage(file){
+ const task=++imageTask;
+ if(imageURL)URL.revokeObjectURL(imageURL);imageURL=URL.createObjectURL(file);$('imagePreview').src=imageURL;$('imagePreview').hidden=false;
+ $('pasteText').value='';$('pasteResult').dataset.ocrPending='true';$('pasteResult').className='status';$('pasteResult').textContent='正在连接截图识别组件…';
+ if(location.protocol==='file:'){$('pasteResult').textContent='请通过共享网址或已安装的桌面应用打开后识别截图。';return}
+ try{
+  if(file.size>15*1024*1024)throw Error('截图须小于15MB。');
+  const text=await recognizeLocally(file);if(task!==imageTask)return;
+  if(!text?.trim())throw Error('截图中未识别到文字，请更换清晰截图或输入文字。');
+  $('pasteText').value=text;$('ocrHint').textContent='截图文字已在本机提取，可直接修正。请检查版本、时长、金额与原图一致。'+(typeof getOCRPersistenceNotice==='function'?getOCRPersistenceNotice():'');autoSelectCheckType();quickCheck();
+ }catch(error){if(task!==imageTask)return;$('ocrHint').textContent='截图识别已停止；重新粘贴或上传即可重试，也可直接粘贴文字。';$('pasteResult').className='status bad';$('pasteResult').textContent='截图识别未完成：'+error.message+'。可改为粘贴文字，或更换清晰截图。'}
+ finally{if(task===imageTask)delete $('pasteResult').dataset.ocrPending;}
+}
+$('checkPaste').onclick=quickCheck;
+$('pasteText').addEventListener('input',()=>{imageTask++;cancelActiveOCR();autoSelectCheckType();quickCheck()});
+$('pasteGroup').addEventListener('change',quickCheck);
+$('pastePlan').addEventListener('change',quickCheck);
+$('paymentScope').addEventListener('change',quickCheck);
+$('clearPaste').onclick=()=>{imageTask++;cancelOCR();$('ocrHint').textContent='可重新粘贴文字或截图。';$('pasteText').value='';$('pasteGroup').value='regular';$('pastePlan').value='upgrade';$('paymentScope').value='offline';$('paymentScopeLabel').hidden=true;$('typeHint').textContent='临时升级：按相同时长的升级后价格减升级前价格，对照“单量升级费用”核对。';$('imageFile').value='';$('imagePreview').hidden=true;if(imageURL)URL.revokeObjectURL(imageURL);imageURL=null;quickCheck();$('pasteText').focus()};
+$('pasteZone').addEventListener('paste',event=>{const image=[...event.clipboardData.items].find(item=>item.type.startsWith('image/'));if(image){event.preventDefault();recognizeImage(image.getAsFile())}});
+$('imageFile').addEventListener('change',()=>{if($('imageFile').files[0])recognizeImage($('imageFile').files[0])});
+
+;
+// install.js
+let installPrompt;
+const installButton = document.getElementById('installApp');
+const offlineButton = document.getElementById('prepareOffline');
+const installStatus = document.getElementById('installStatus');
+installButton.onclick = async () => {
+  if (installPrompt) {
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = undefined;
+  } else {
+    installStatus.textContent = 'Mac / Windows：请用Chrome或Edge打开，在地址栏点击安装图标；也可在浏览器菜单选择“安装此网站为应用”。安装后可从桌面或应用列表启动。';
+  }
+};
+window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; });
+window.addEventListener('appinstalled', () => { installStatus.textContent = '已安装到本机。可从应用列表启动；如需断网识别截图，请点击“准备离线使用”。'; });
+const workerReady = 'serviceWorker' in navigator ? navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready) : Promise.reject(new Error('当前浏览器不支持离线安装，请使用Chrome或Edge。'));
+workerReady.catch(error => { installStatus.textContent = error.message; });
+offlineButton.onclick = async () => {
+  offlineButton.disabled = true;
+  try {
+    const registration = await workerReady;
+    const channel = new MessageChannel();
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('离线准备超时，请在网络稳定后重试。')), 180000);
+      channel.port1.onmessage = event => {
+        const message = event.data;
+        if (message.error) { clearTimeout(timeout); reject(new Error(message.error)); }
+        else if (message.done) { clearTimeout(timeout); resolve(); }
+        else installStatus.textContent = `正在下载离线识别组件 ${message.current}/${message.total}，请保持页面打开…`;
+      };
+      registration.active.postMessage({ type: 'PREPARE_OFFLINE' }, [channel.port2]);
+    });
+    installStatus.textContent = '离线组件已就绪：这台设备断网后也可核对文字和截图。浏览器清理网站数据后需重新准备。';
+  } catch (error) { installStatus.textContent = '离线准备未完成：' + error.message; }
+  finally { offlineButton.disabled = false; }
+};
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',event=>{
+ if(event.data?.type!=='PAGE_UPDATED')return;
+ const current=document.getElementById('webVersion');
+ if(!current||current.textContent.trim()===event.data.version.trim()||document.getElementById('refreshVersion'))return;
+ const button=document.createElement('button');button.id='refreshVersion';button.textContent='有新版本，点击刷新';button.style.cssText='font-size:13px;padding:5px 10px;margin-left:10px';
+ button.onclick=()=>location.reload();current.after(button);
+});
+
+</script>
+<!-- WEB_APP_END -->
+</body></html>

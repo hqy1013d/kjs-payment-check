@@ -1,24 +1,32 @@
-const VERSION = 'kjs-payment-v31';
+const VERSION = 'kjs-payment-v32';
 const OCR_ASSET_CACHE = 'kjs-ocr-assets-tess6-model4-v1';
-const SHELL = ['./', './index.html', './parser.js?v=20261209.3', './paste.js?v=20261211.1', './browser-ocr.js?v=20261209.3', './install.js?v=20261202.9', './manifest.webmanifest?v=20261204.2', './icons/icon-192.png', './icons/icon-512.png', './offline-assets.json', './offline-ocr.js?v=20261202.12', './vendor/tesseract/tesseract.min.js?v=20261202.9', './vendor/tesseract/worker.min.js?v=20261202.9'];
+const SHELL = ['./', './index.html', './manifest.webmanifest?v=20261204.2', './icons/icon-192.png', './icons/icon-512.png', './offline-assets.json'];
 self.addEventListener('install', event => event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(caches.open(VERSION).then(async cache => {
-    // Check the current HTML online before falling back to an offline copy.
-    // The old cache-first policy could keep colleagues on an obsolete release.
     if (event.request.mode === 'navigate') {
+      const cached = await cache.match(event.request) || await cache.match('./index.html');
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      const network = (async () => {
+        try {
+          const response = await fetch(event.request, {cache:'no-cache',signal:controller.signal});
+          if (!response.ok) throw new Error('Page fetch failed');
+          const html = await response.clone().text();
+          await cache.put(event.request,response.clone());
+          await cache.put('./index.html',response.clone());
+          const version = html.match(/id="webVersion"[^>]*>([^<]+)</)?.[1];
+          if (version && self.clients.matchAll) for (const client of await self.clients.matchAll({type:'window'})) client.postMessage({type:'PAGE_UPDATED',version});
+          return response;
+        } finally { clearTimeout(timeout); }
+      })();
+      event.waitUntil(network.then(()=>{},()=>{}));
+      if (!cached) return network;
+      let timer;
       try {
-        const response = await fetch(event.request, { cache: 'no-cache', signal: controller.signal });
-        if (response.ok) await cache.put(event.request, response.clone());
-        return response;
-      } catch (error) {
-        const cached = await cache.match(event.request) || await cache.match('./index.html');
-        if (cached) return cached;
-        throw error;
+        return await Promise.race([network.catch(()=>cached),new Promise(resolve=>{timer=setTimeout(()=>resolve(cached),800);})]);
       } finally { clearTimeout(timer); }
     }
     const cached = await cache.match(event.request);

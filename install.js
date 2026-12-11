@@ -34,3 +34,11 @@ offlineButton.onclick = async () => {
   } catch (error) { installStatus.textContent = '离线准备未完成：' + error.message; }
   finally { offlineButton.disabled = false; }
 };
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',event=>{
+ if(event.data?.type!=='PAGE_UPDATED')return;
+ const current=document.getElementById('webVersion');
+ if(!current||current.textContent.trim()===event.data.version.trim()||document.getElementById('refreshVersion'))return;
+ const button=document.createElement('button');button.id='refreshVersion';button.textContent='有新版本，点击刷新';button.style.cssText='font-size:13px;padding:5px 10px;margin-left:10px';
+ button.onclick=()=>location.reload();current.after(button);
+});

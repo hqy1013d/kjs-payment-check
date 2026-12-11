@@ -1,4 +1,16 @@
 // OCR runs locally; only the application and language models are downloaded.
+let ocrLibraryPromise;
+function ensureOCRLibrary(){
+ if(typeof Tesseract!=='undefined')return Promise.resolve();
+ if(!ocrLibraryPromise)ocrLibraryPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');let timer;
+  const fail=()=>{clearTimeout(timer);script.remove();reject(new Error('识别组件加载超时或失败，请重试或导入离线识别包'));};
+  script.src=new URL('vendor/tesseract/tesseract.min.js?v=20261202.9',document.baseURI).href;script.async=true;
+  script.onload=()=>{clearTimeout(timer);if(typeof Tesseract==='undefined')fail();else resolve();};script.onerror=fail;
+  timer=setTimeout(fail,30000);document.head.append(script);
+ }).catch(error=>{ocrLibraryPromise=undefined;throw error;});
+ return ocrLibraryPromise;
+}
 let ocrSession;
 function ocrHint(text) {
   document.getElementById('ocrHint').textContent = text;
@@ -95,6 +107,9 @@ function getOCRSession() {
   session.failure.catch(() => {});
   ocrSession = session;
   session.ready = ocrDeadline(session, (async () => {
+    ocrHint('正在加载截图识别组件…');
+    await ensureOCRLibrary();
+    if(session.closed)throw new Error('本次截图识别已取消');
     // Avoid IndexedDB language-cache hangs. The service worker caches downloads.
     const langs = [];
     langs.push(await loadOCRLanguage(session, 'chi_sim', '中文'));
