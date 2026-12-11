@@ -1,4 +1,4 @@
-const VERSION = 'kjs-payment-v32';
+const VERSION = 'kjs-payment-v33';
 const OCR_ASSET_CACHE = 'kjs-ocr-assets-tess6-model4-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest?v=20261204.2', './icons/icon-192.png', './icons/icon-512.png', './offline-assets.json'];
 self.addEventListener('install', event => event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting())));
@@ -16,7 +16,8 @@ self.addEventListener('fetch', event => {
           if (!response.ok) throw new Error('Page fetch failed');
           const html = await response.clone().text();
           await cache.put(event.request,response.clone());
-          await cache.put('./index.html',response.clone());
+          const home=new URL(self.registration.scope),target=new URL(event.request.url);
+          if(target.pathname===home.pathname||target.pathname===home.pathname+'index.html')await cache.put('./index.html',response.clone());
           const version = html.match(/id="webVersion"[^>]*>([^<]+)</)?.[1];
           if (version && self.clients.matchAll) for (const client of await self.clients.matchAll({type:'window'})) client.postMessage({type:'PAGE_UPDATED',version});
           return response;
