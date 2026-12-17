@@ -7,4 +7,5 @@ get('pasteText').value='软件线下订购（小红书）100单升级300单5个�
 get('pasteText').value='软件线下订购（小红书）100单3个月139元';ctx.quickCheck();assert.equal(get('pastePlan').value,'full');assert.match(get('pasteResult').textContent,/金额正确/);
 get('pastePlan').value='multi';get('pasteText').value='软件线下订购（小红书）100单1年85折330元';ctx.quickCheck();assert.equal(get('pastePlan').value,'multi');assert.match(get('pasteResult').textContent,/金额正确/);
 get('pastePlan').value='full';get('pasteText').value='软件线下订购（小红书）100单升级300单5个月129元';ctx.quickCheck();assert.match(get('pasteResult').textContent,/金额有误/);
+get('pasteText').value='900000002 示例店铺B 软件订购/定制 ≤300 2030-01-01 365天 2030-01-01 | 2031-01-01 220.00 | 220.00 300单线下92折一年：220';ctx.autoSelectCheckType();ctx.quickCheck();assert.equal(get('pastePlan').value,'multi');assert.equal(get('pasteGroup').value,'regular');assert.match(get('pasteResult').textContent,/金额正确/);
 console.log('PASS existing order selection auto-corrected to upgrade, reverse switching, platform retained, manual discount preserved and wrong amount rejected');

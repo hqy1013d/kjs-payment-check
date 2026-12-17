@@ -46,6 +46,7 @@ function parseText(raw,options={}){
  if(!before){const b=text.match(/升级前(?:版本)?\s*[:：]?\s*(\d+)\s*单?/);if(b)before=b[1]+'单'}
  if(!after){const a=text.match(/(?:升级后(?:版本)?|充值版本|订购(?:版本)?|续订(?:版本)?|新订(?:版本)?)\s*[:：]?\s*(\d+)\s*单?/);if(a)after=a[1]+'单'}
  if(!after&&mode==='order'){const a=text.match(/(?:日均\s*)?(\d+)\s*单/);if(a)after=a[1]+'单'}
+ if(!after&&mode==='order'){const a=text.match(/软件(?:线下)?订购(?:\s*[/／]\s*定制)?(?:\s*\([^)]*\))?\s*[:：]?\s*[<s]?\s*(\d+)(?![\d./-])/i);if(a)after=a[1]+'单';}
  // 充值页面的“当前版本”可能已被充值覆盖；不将其推断为升级前版本。
  // Normalize Chinese numerals only in the duration parsing view, never in names.
  const chineseNumber=value=>{
@@ -106,7 +107,10 @@ function parseText(raw,options={}){
 function detectCheckType(raw){
  const parsed=parseText(raw);
  if(parsed.mode==='upgrade')return 'upgrade';
- if(parsed.mode==='order')return parsed.group==='full'?'full':'bulk';
+ if(parsed.mode==='order'){
+  if(parsed.group==='full')return 'full';
+  return ['300单','500单'].includes(parsed.after)?'multi':'bulk';
+ }
  return null;
 }
 if(typeof module!=='undefined')module.exports={parseText,detectCheckType};else {root.parseText=parseText;root.detectCheckType=detectCheckType;}
