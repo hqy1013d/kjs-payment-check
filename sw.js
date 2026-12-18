@@ -1,4 +1,4 @@
-const VERSION = 'kjs-payment-v34';
+const VERSION = 'kjs-payment-v35';
 const OCR_ASSET_CACHE = 'kjs-ocr-assets-tess6-model4-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest?v=20261204.2', './icons/icon-192.png', './icons/icon-512.png', './offline-assets.json'];
 self.addEventListener('install', event => event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting())));

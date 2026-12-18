@@ -5,7 +5,7 @@
 #pasteResult{background:#f7fafb;border:1px solid #dce6e8;padding:22px;color:#243e47}#pasteResult.good{background:#f2fbf6;border-color:#a4d7bb}#pasteResult.bad{background:#fff5f3;border-color:#efb1a5}#pasteResult.pending{background:#fffbef;border-color:#e7ce84}.result-title{font-size:24px;line-height:1.4;margin:0 0 6px}.good .result-title{color:#17613e}.bad .result-title{color:#a33125}.pending .result-title{color:#805714}.result-subtitle{color:#526a73;margin:0 0 20px}.result-shop{border-bottom:1px solid #dce6e8;padding-bottom:14px;margin-bottom:16px}.result-shop strong{display:block;font-size:18px}.result-shop span{display:block;color:#627780;font-size:14px;margin-top:5px}.result-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.result-meta span{background:#fff;border:1px solid #dce6e8;border-radius:5px;padding:5px 10px;font-size:14px}.result-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 20px}.result-metric{background:white;border:1px solid #dce6e8;padding:14px;border-radius:8px}.result-metric span{display:block;font-size:14px;color:#526a73}.result-metric strong{display:block;margin-top:9px;font-size:26px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.result-calculation{border-top:1px solid #dce6e8;padding-top:16px;margin-top:14px}.result-calculation p{margin:6px 0;color:#526a73}.result-candidate{border:1px solid #dce6e8;border-radius:8px;background:white;padding:16px;margin-top:14px}.result-candidate h4{margin:0 0 8px;font-size:17px}@media(max-width:600px){.result-metrics{grid-template-columns:1fr}.result-metric{display:flex;justify-content:space-between;align-items:center;gap:12px}.result-metric strong{margin:0;font-size:24px}#pasteResult{padding:18px}}
 #ocrHint:empty{display:none}
 </style></head><body>
-<header><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><small>金额核对工具</small><small id="webVersion">网页版：20261217.1</small></div><h1>线下支付核对</h1><p style="margin-bottom:0;color:#c4d7d7">复制一段报价或粘贴充值截图，自动提取信息，检查算得对不对。</p></header>
+<header><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><small>金额核对工具</small><small id="webVersion">网页版：20261218.1</small></div><h1>线下支付核对</h1><p style="margin-bottom:0;color:#c4d7d7">复制一段报价或粘贴充值截图，自动提取信息，检查算得对不对。</p></header>
 <main><section class="card" id="installationPanel" hidden style="margin-bottom:22px"><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="installApp">安装到Mac / Windows</button><button id="prepareOffline">准备离线使用</button></div><p id="installStatus" class="muted">共享网页版 · 202605V2价目表。支持Chrome / Edge桌面安装；首次使用截图识别需下载组件，截图不会上传。每人独立核对，不共享输入记录。</p></section>
 <section class="card" id="pasteZone"><h2>你要核对的内容</h2>
 <label for="pasteText">粘贴文字或截图（Mac：⌘V / Windows：Ctrl+V）</label>
@@ -30,7 +30,7 @@
 </div><p class="note" id="scope"></p></section>
 <section class="card" aria-live="polite"><h2>核对结果</h2><div class="muted">本次应收总额</div><div class="amount" id="expected">—</div><dl id="breakdown"></dl><div class="status" id="status">请填写核对信息</div><p class="muted" id="formula"></p></section></div>
 </details>
-<details class="card"><summary>计费依据与适用范围</summary><p>临时升级：升级后价格 − 升级前价格。价格取自原表三张“原价不可动”细化表，支持1至12个月；不推算按天升级。升级不自动套用订购优惠。</p><p>多店优惠：使用原表“多店优惠”的1年价格。大单优惠：使用原表“大单线下优惠”的半年、1年价格。按差价优惠时，基础版本照原价支付，差额乘折扣后向下取整至元；小红书 / 淘宝代付使用全额优惠表。</p><p>折扣资格需人工确认：同平台2–5店95折、6–10店92折、11店及以上9折；跨平台按店铺最多的平台判断，不合并数量。大单9折、申请85折及历史折扣须依原表操作指引核实，本工具只核对所选方案的金额。</p><p>淘宝、京东线上优惠链接的最终支付金额未在本工具推算；选择对应计价组进行优惠核对时，仅对应原表的差价优惠表。1688基础年价380元为领券价。原表文字与表格有差异的情形，按具体表格金额展示，并保留人工核实。</p><p>此工具内置202605V2价格快照，不会自动读取后续价格变更；只核对单店本次金额，不核对付款记录真实性。</p></details>
+<details class="card"><summary>计费依据与适用范围</summary><p>临时升级：升级后价格 − 升级前价格。价格取自原表三张“原价不可动”细化表，支持1至12个月；天数备注按每月28–32天匹配计费月份，不计算每日单价。升级不自动套用订购优惠。</p><p>多店优惠：使用原表“多店优惠”的1年价格。大单优惠：使用原表“大单线下优惠”的半年、1年价格。按差价优惠时，基础版本照原价支付，差额乘折扣后向下取整至元；小红书 / 淘宝代付使用全额优惠表。</p><p>折扣资格需人工确认：同平台2–5店95折、6–10店92折、11店及以上9折；跨平台按店铺最多的平台判断，不合并数量。大单9折、申请85折及历史折扣须依原表操作指引核实，本工具只核对所选方案的金额。</p><p>淘宝、京东线上优惠链接的最终支付金额未在本工具推算；选择对应计价组进行优惠核对时，仅对应原表的差价优惠表。1688基础年价380元为领券价。原表文字与表格有差异的情形，按具体表格金额展示，并保留人工核实。</p><p>此工具内置202605V2价格快照，不会自动读取后续价格变更；只核对单店本次金额，不核对付款记录真实性。</p></details>
 <details class="card" id="offlineOCRPanel" style="margin-top:22px"><summary>下载困难？导入离线识别包</summary>
 <p class="muted">先下载并解压识别包，再选择里面的 .kjsocr 文件。可将下载包转发给同事，Mac / Windows 通用。导入只保存在当前浏览器，不会上传。</p>
 <p><a href="https://github.com/hqy1013d/kjs-payment-check/releases/download/ocr-20261202.9/ocr-offline-20261202.9.zip" download>下载离线识别包（ZIP）</a></p>
@@ -467,9 +467,24 @@ function parseText(raw,options={}){
  const durationText=(shopName?text.replace(shopName,''):text).replace(/([零〇一二两三四五六七八九十]+)\s*((?:个\s*)?(?:月|季度)|年)/g,(_,number,unit)=>chineseNumber(number)+unit);
  const spans=[...durationText.matchAll(/(\d+(?:\.\d+)?)\s*(?:个)?月|半年|一年|(?<!\d)(\d{1,2})\s*年(?![-/.])|([1-4一二三四])(?:个)?季度|一季/g)].map(m=>m[0]==='半年'?6:m[0]==='一年'?12:m[0]==='一季'?3:m[3]?(Number(m[3])||'一二三四'.indexOf(m[3])+1)*3:m[2]?+m[2]*12:+m[1]);
  let months=spans[0]||null;if(new Set(spans).size>1)warnings.push('文字中有多个不同时长，请核实。');
+ let days=null;const explicitDays=durationText.match(/共\s*(\d+)\s*天/);
+ if(explicitDays)days=+explicitDays[1];
+ else if(!months){
+  const noteAt=up?durationText.indexOf(up[0]):-1;
+  const dayText=noteAt>=0?durationText.slice(noteAt+up[0].length):durationText;
+  const values=[...new Set([...dayText.matchAll(/(?<!\d)(\d+)\s*天/g)].map(m=>+m[1]))];
+  if(values.length===1)days=values[0];else if(values.length>1)warnings.push('文字中有多个不同天数，请明确备注中的实际升级或订购天数。');
+ }
+ const dayCandidates=days===null?[]:Array.from({length:12},(_,i)=>i+1).filter(n=>days>=28*n&&days<=32*n);
  const dateAt=label=>{const m=text.match(new RegExp(label+'\\s*[:：]?\\s*(\\d{4})[-/.年](\\d{1,2})[-/.月](\\d{1,2})'));if(!m)return null;const a=m.slice(1).map(Number),d=new Date(Date.UTC(a[0],a[1]-1,a[2]));return d.getUTCFullYear()===a[0]&&d.getUTCMonth()===a[1]-1&&d.getUTCDate()===a[2]?a:null};
  const start=dateAt('生效日期'),end=dateAt('到期日期');
- if(start&&end){const span=(end[0]-start[0])*12+end[1]-start[1];if(span>0&&start[2]===end[2]){if(months&&months!==span)warnings.push(`备注时长${months}个月，与生效至到期日期${span}个月不一致。`);else months=span}else warnings.push('生效与到期日期不是正向的整月周期，暂不能自动按月核对。')}
+ if(start&&end){const span=(end[0]-start[0])*12+end[1]-start[1];if(span>0&&start[2]===end[2]){if(months&&months!==span)warnings.push(`备注时长${months}个月，与生效至到期日期${span}个月不一致。`);else months=span}else if(days===null||Date.UTC(end[0],end[1]-1,end[2])<=Date.UTC(start[0],start[1]-1,start[2]))warnings.push('生效与到期日期不是正向的整月周期，暂不能自动按月核对。')}
+ if(days!==null){
+  if(months){if(!dayCandidates.includes(months))warnings.push(`备注${days}天不在${months}个月的${28*months}–${32*months}天范围内，请核实。`);}
+  else if(dayCandidates.length===1)months=dayCandidates[0];
+  else if(dayCandidates.length>1)warnings.push(`${days}天同时符合${dayCandidates.join('、')}个月，请在备注补充实际计费月份后核对。`);
+  else warnings.push(`${days}天无法按每月28–32天匹配1至12个月，请核实天数。`);
+ }
  const labeledAmount=label=>{const m=text.match(new RegExp(label+'\\s*[:：]?\\s*[¥￥]?\\s*(-?\\d+(?:\\.\\d+)?)'));return m?Number(m[1]):null};
  let amount=labeledAmount('实付金额');if(amount===null)amount=labeledAmount('应付金额');
  const upgradeEquation=mode==='upgrade'?text.slice(up?up.index:0).match(/(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/):null;
@@ -491,7 +506,7 @@ function parseText(raw,options={}){
  const due=labeledAmount('应付金额'),paid=labeledAmount('实付金额');
  if(due!==null&&paid!==null)checkAmounts(due,paid,`应付${due}元与实付${paid}元不一致。`);
  // 时长后的数字若紧接“折”，属于折扣；同时禁止回退截取95或8.5的一部分。
- const tail=durationText.match(/(?:\d+(?:\.\d+)?\s*(?:个)?月|半年|一年|\d+\s*年)\s*(?:[,，;；。\s]|共|金额|费用|应付|实付|支付|收款|为|是|[:：]|[¥￥])*\s*(-?\d+(?:\.\d+)?)(?![\d.]|\s*(?:折|(?:个\s*)?月|年|天|单)|\s*[-−–+*/×÷=])\s*元?/);
+ const tail=durationText.match(/(?:\d+(?:\.\d+)?\s*(?:个)?月|半年|一年|\d+\s*年|\d+\s*天)\s*(?:[,，;；。\s]|共|金额|费用|应付|实付|支付|收款|为|是|[:：]|[¥￥])*\s*(-?\d+(?:\.\d+)?)(?![\d.]|\s*(?:折|(?:个\s*)?月|年|天|单)|\s*[-−–+*/×÷=])\s*元?/);
  const yuan=[...text.matchAll(/(-?\d+(?:\.\d+)?)\s*元/g)];
  if(yuan.length===1){if(amount===null)amount=+yuan[0][1];else checkAmounts(amount,+yuan[0][1],'表单金额与备注元金额不一致。');}
  if(amount===null&&tail)amount=+tail[1];
@@ -512,7 +527,7 @@ function parseText(raw,options={}){
  if(!after)missing.push(mode==='order'?'订购版本':'升级后版本');
  if(!months)missing.push('时长');else if(!Number.isInteger(months)||months<1||months>12)warnings.push('时长须为1至12个月。');
  if(amount===null)missing.push('待核对金额');else if(amount<0||Math.abs(amount*100-Math.round(amount*100))>1e-6)warnings.push('金额须为非负数，最多两位小数。');
- return {mode,group,before,after,months,amount,plan,discount,missing,warnings,start,end,shopName,shopId,formula,roundingPairs};
+ return {mode,group,before,after,months,amount,plan,discount,missing,warnings,start,end,shopName,shopId,formula,roundingPairs,days,dayCandidates};
 }
 function detectCheckType(raw){
  const parsed=parseText(raw);
@@ -561,7 +576,7 @@ function quickCheck(){
  const context=()=>{
   if(parsed.shopName){const shop=node('div',undefined,'result-shop');shop.append(node('strong','店铺名：'+parsed.shopName));result.append(shop)}
   const meta=node('div',undefined,'result-meta');
-  for(const text of [selectedType==='upgrade'?'临时升级':selectedType==='full'?'小红书线下订购':selectedType==='multi'?'多店优惠':'大单线下优惠',parsed.after?(parsed.before?parsed.before+' → ':'')+parsed.after:null,parsed.months?parsed.months+'个月':null,group?groupNames[group]:null,parsed.discount?discountText(parsed.discount):null,parsed.mode==='order'?($('paymentScope').value==='offline'?'仅线下支付':'含基础版总额'):null])if(text)meta.append(node('span',text));result.append(meta);
+  for(const text of [selectedType==='upgrade'?'临时升级':selectedType==='full'?'小红书线下订购':selectedType==='multi'?'多店优惠':'大单线下优惠',parsed.after?(parsed.before?parsed.before+' → ':'')+parsed.after:null,parsed.months?(parsed.days!==null&&parsed.days!==undefined?parsed.days+'天（按'+parsed.months+'个月）':parsed.months+'个月'):(parsed.days?parsed.days+'天':null),group?groupNames[group]:null,parsed.discount?discountText(parsed.discount):null,parsed.mode==='order'?($('paymentScope').value==='offline'?'仅线下支付':'含基础版总额'):null])if(text)meta.append(node('span',text));result.append(meta);
  };
  if(parsed.missing.length||parsed.warnings.length){result.className='status pending';heading('暂无法核对','请先补全或确认以下信息，当前不作金额正确与否的判断。');context();if(parsed.missing.length)add('需要补充：'+parsed.missing.join('、'));parsed.warnings.forEach(add);add('可直接修改上方识别文字，再点击“核对金额”。');return}
  const groups=group?[group]:parsed.mode==='upgrade'?['regular','jd','1688']:['regular','jd','1688','full','taobaopay'];

@@ -57,9 +57,24 @@ function parseText(raw,options={}){
  const durationText=(shopName?text.replace(shopName,''):text).replace(/([零〇一二两三四五六七八九十]+)\s*((?:个\s*)?(?:月|季度)|年)/g,(_,number,unit)=>chineseNumber(number)+unit);
  const spans=[...durationText.matchAll(/(\d+(?:\.\d+)?)\s*(?:个)?月|半年|一年|(?<!\d)(\d{1,2})\s*年(?![-/.])|([1-4一二三四])(?:个)?季度|一季/g)].map(m=>m[0]==='半年'?6:m[0]==='一年'?12:m[0]==='一季'?3:m[3]?(Number(m[3])||'一二三四'.indexOf(m[3])+1)*3:m[2]?+m[2]*12:+m[1]);
  let months=spans[0]||null;if(new Set(spans).size>1)warnings.push('文字中有多个不同时长，请核实。');
+ let days=null;const explicitDays=durationText.match(/共\s*(\d+)\s*天/);
+ if(explicitDays)days=+explicitDays[1];
+ else if(!months){
+  const noteAt=up?durationText.indexOf(up[0]):-1;
+  const dayText=noteAt>=0?durationText.slice(noteAt+up[0].length):durationText;
+  const values=[...new Set([...dayText.matchAll(/(?<!\d)(\d+)\s*天/g)].map(m=>+m[1]))];
+  if(values.length===1)days=values[0];else if(values.length>1)warnings.push('文字中有多个不同天数，请明确备注中的实际升级或订购天数。');
+ }
+ const dayCandidates=days===null?[]:Array.from({length:12},(_,i)=>i+1).filter(n=>days>=28*n&&days<=32*n);
  const dateAt=label=>{const m=text.match(new RegExp(label+'\\s*[:：]?\\s*(\\d{4})[-/.年](\\d{1,2})[-/.月](\\d{1,2})'));if(!m)return null;const a=m.slice(1).map(Number),d=new Date(Date.UTC(a[0],a[1]-1,a[2]));return d.getUTCFullYear()===a[0]&&d.getUTCMonth()===a[1]-1&&d.getUTCDate()===a[2]?a:null};
  const start=dateAt('生效日期'),end=dateAt('到期日期');
- if(start&&end){const span=(end[0]-start[0])*12+end[1]-start[1];if(span>0&&start[2]===end[2]){if(months&&months!==span)warnings.push(`备注时长${months}个月，与生效至到期日期${span}个月不一致。`);else months=span}else warnings.push('生效与到期日期不是正向的整月周期，暂不能自动按月核对。')}
+ if(start&&end){const span=(end[0]-start[0])*12+end[1]-start[1];if(span>0&&start[2]===end[2]){if(months&&months!==span)warnings.push(`备注时长${months}个月，与生效至到期日期${span}个月不一致。`);else months=span}else if(days===null||Date.UTC(end[0],end[1]-1,end[2])<=Date.UTC(start[0],start[1]-1,start[2]))warnings.push('生效与到期日期不是正向的整月周期，暂不能自动按月核对。')}
+ if(days!==null){
+  if(months){if(!dayCandidates.includes(months))warnings.push(`备注${days}天不在${months}个月的${28*months}–${32*months}天范围内，请核实。`);}
+  else if(dayCandidates.length===1)months=dayCandidates[0];
+  else if(dayCandidates.length>1)warnings.push(`${days}天同时符合${dayCandidates.join('、')}个月，请在备注补充实际计费月份后核对。`);
+  else warnings.push(`${days}天无法按每月28–32天匹配1至12个月，请核实天数。`);
+ }
  const labeledAmount=label=>{const m=text.match(new RegExp(label+'\\s*[:：]?\\s*[¥￥]?\\s*(-?\\d+(?:\\.\\d+)?)'));return m?Number(m[1]):null};
  let amount=labeledAmount('实付金额');if(amount===null)amount=labeledAmount('应付金额');
  const upgradeEquation=mode==='upgrade'?text.slice(up?up.index:0).match(/(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/):null;
@@ -81,7 +96,7 @@ function parseText(raw,options={}){
  const due=labeledAmount('应付金额'),paid=labeledAmount('实付金额');
  if(due!==null&&paid!==null)checkAmounts(due,paid,`应付${due}元与实付${paid}元不一致。`);
  // 时长后的数字若紧接“折”，属于折扣；同时禁止回退截取95或8.5的一部分。
- const tail=durationText.match(/(?:\d+(?:\.\d+)?\s*(?:个)?月|半年|一年|\d+\s*年)\s*(?:[,，;；。\s]|共|金额|费用|应付|实付|支付|收款|为|是|[:：]|[¥￥])*\s*(-?\d+(?:\.\d+)?)(?![\d.]|\s*(?:折|(?:个\s*)?月|年|天|单)|\s*[-−–+*/×÷=])\s*元?/);
+ const tail=durationText.match(/(?:\d+(?:\.\d+)?\s*(?:个)?月|半年|一年|\d+\s*年|\d+\s*天)\s*(?:[,，;；。\s]|共|金额|费用|应付|实付|支付|收款|为|是|[:：]|[¥￥])*\s*(-?\d+(?:\.\d+)?)(?![\d.]|\s*(?:折|(?:个\s*)?月|年|天|单)|\s*[-−–+*/×÷=])\s*元?/);
  const yuan=[...text.matchAll(/(-?\d+(?:\.\d+)?)\s*元/g)];
  if(yuan.length===1){if(amount===null)amount=+yuan[0][1];else checkAmounts(amount,+yuan[0][1],'表单金额与备注元金额不一致。');}
  if(amount===null&&tail)amount=+tail[1];
@@ -102,7 +117,7 @@ function parseText(raw,options={}){
  if(!after)missing.push(mode==='order'?'订购版本':'升级后版本');
  if(!months)missing.push('时长');else if(!Number.isInteger(months)||months<1||months>12)warnings.push('时长须为1至12个月。');
  if(amount===null)missing.push('待核对金额');else if(amount<0||Math.abs(amount*100-Math.round(amount*100))>1e-6)warnings.push('金额须为非负数，最多两位小数。');
- return {mode,group,before,after,months,amount,plan,discount,missing,warnings,start,end,shopName,shopId,formula,roundingPairs};
+ return {mode,group,before,after,months,amount,plan,discount,missing,warnings,start,end,shopName,shopId,formula,roundingPairs,days,dayCandidates};
 }
 function detectCheckType(raw){
  const parsed=parseText(raw);
