@@ -47,6 +47,11 @@ function parseText(raw,options={}){
  if(!after){const a=text.match(/(?:升级后(?:版本)?|充值版本|订购(?:版本)?|续订(?:版本)?|新订(?:版本)?)\s*[:：]?\s*(\d+)\s*单?/);if(a)after=a[1]+'单'}
  if(!after&&mode==='order'){const a=text.match(/(?:日均\s*)?(\d+)\s*单/);if(a)after=a[1]+'单'}
  if(!after&&mode==='order'){const a=text.match(/软件(?:线下)?订购(?:\s*[/／]\s*定制)?(?:\s*\([^)]*\))?\s*[:：]?\s*[<s]?\s*(\d+)(?![\d./-])/i);if(a)after=a[1]+'单';}
+ // Extract the selected recharge version independently of the note's target.
+ const rowFields=text.match(/(?:临时(?:单.{0,2}|胆量)?升级|软件(?:线下)?订购(?:\s*[/／]\s*定制)?)(?:\s*\([^)]*\))?\s*[<s]?\s*(\d+)\s*(?:单)?\s+(\d{4}-\d{2}-\d{2})\s+(\d+)\s*天\s+(\d{4}-\d{2}-\d{2})\s*[|｜]?\s*(\d{4}-\d{2}-\d{2})/i);
+ const selectedVersion=text.match(/充值版本\s*[:：]?\s*[<s]?\s*(\d+)/i);
+ const rechargeVersion=selectedVersion?selectedVersion[1]+'单':rowFields?rowFields[1]+'单':null;
+ if(rechargeVersion&&after&&rechargeVersion!==after)warnings.push(`充值版本不一致：表单选择${rechargeVersion}，备注要求${after}。`);
  // 充值页面的“当前版本”可能已被充值覆盖；不将其推断为升级前版本。
  // Normalize Chinese numerals only in the duration parsing view, never in names.
  const chineseNumber=value=>{
@@ -74,6 +79,18 @@ function parseText(raw,options={}){
   else if(dayCandidates.length===1)months=dayCandidates[0];
   else if(dayCandidates.length>1)warnings.push(`${days}天同时符合${dayCandidates.join('、')}个月，请在备注补充实际计费月份后核对。`);
   else warnings.push(`${days}天无法按每月28–32天匹配1至12个月，请核实天数。`);
+ }
+ const periodStart=rowFields?rowFields[4]:null,periodEnd=rowFields?rowFields[5]:null;
+ let periodDays=null;
+ if(rowFields){
+  const asDate=value=>{const [y,m,d]=value.split('-').map(Number),date=new Date(Date.UTC(y,m-1,d));return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d?date.getTime():NaN};
+  periodDays=(asDate(periodEnd)-asDate(periodStart))/86400000;
+  if(!Number.isFinite(periodDays)||periodDays<=0)warnings.push('生效至到期日期无效，请核实日期顺序与日期值。');
+  else {
+   if(months&&(periodDays<28*months||periodDays>32*months))warnings.push(`日期周期不一致：${periodStart}至${periodEnd}共${periodDays}天，不符合备注${months}个月的${28*months}–${32*months}天范围。`);
+   if(Math.abs(+rowFields[3]-periodDays)>1)warnings.push(`表格周期${rowFields[3]}天与日期间隔${periodDays}天不一致。`);
+   if(days!==null&&Math.abs(days-periodDays)>1)warnings.push(`备注${days}天与日期间隔${periodDays}天不一致。`);
+  }
  }
  const labeledAmount=label=>{const m=text.match(new RegExp(label+'\\s*[:：]?\\s*[¥￥]?\\s*(-?\\d+(?:\\.\\d+)?)'));return m?Number(m[1]):null};
  let amount=labeledAmount('实付金额');if(amount===null)amount=labeledAmount('应付金额');
@@ -117,7 +134,7 @@ function parseText(raw,options={}){
  if(!after)missing.push(mode==='order'?'订购版本':'升级后版本');
  if(!months)missing.push('时长');else if(!Number.isInteger(months)||months<1||months>12)warnings.push('时长须为1至12个月。');
  if(amount===null)missing.push('待核对金额');else if(amount<0||Math.abs(amount*100-Math.round(amount*100))>1e-6)warnings.push('金额须为非负数，最多两位小数。');
- return {mode,group,before,after,months,amount,plan,discount,missing,warnings,start,end,shopName,shopId,formula,roundingPairs,days,dayCandidates};
+ return {mode,group,before,after,months,amount,plan,discount,missing,warnings,start,end,shopName,shopId,formula,roundingPairs,days,dayCandidates,rechargeVersion,periodStart,periodEnd,periodDays};
 }
 function detectCheckType(raw){
  const parsed=parseText(raw);
