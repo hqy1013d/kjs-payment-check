@@ -48,9 +48,15 @@ function parseText(raw,options={}){
  if(!after&&mode==='order'){const a=text.match(/(?:日均\s*)?(\d+)\s*单/);if(a)after=a[1]+'单'}
  if(!after&&mode==='order'){const a=text.match(/软件(?:线下)?订购(?:\s*[/／]\s*定制)?(?:\s*\([^)]*\))?\s*[:：]?\s*[<s]?\s*(\d+)(?![\d./-])/i);if(a)after=a[1]+'单';}
  // Extract the selected recharge version independently of the note's target.
- const rowFields=text.match(/(?:临时(?:单.{0,2}|胆量)?升级|软件(?:线下)?订购(?:\s*[/／]\s*定制)?)(?:\s*\([^)]*\))?\s*[<s]?\s*(\d+)\s*(?:单)?\s+(\d{4}-\d{2}-\d{2})\s+(\d+)\s*天\s+(\d{4}-\d{2}-\d{2})\s*[|｜]?\s*(\d{4}-\d{2}-\d{2})/i);
+ const rowText=text.replace(/\s+/g,'').replace(/[“”"'「」]/g,'');
+ // Read columns independently: OCR may alter the service label or day unit.
+ const dates=[...rowText.matchAll(/\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/g)];
+ const beforeDate=dates.length?rowText.slice(0,dates[0].index):rowText;
+ const versionColumn=beforeDate.match(/[<≤≦s]\s*(\d+)(?:单)?$/i)||beforeDate.match(/(?:升级|订购(?:\/定制)?(?:\([^)]*\))?)(\d+)(?:单)?$/);
+ const dayColumn=dates.length>=2?rowText.slice(dates[0].index+dates[0][0].length,dates[1].index).match(/^(\d+)(?:天|夭|大|%|日)$/):null;
+ const rowFields=dates.length>=3?[null,versionColumn?versionColumn[1]:null,dates[0][0],dayColumn?dayColumn[1]:null,dates[1][0].replace(/[/.]/g,'-'),dates[2][0].replace(/[/.]/g,'-')]:null;
  const selectedVersion=text.match(/充值版本\s*[:：]?\s*[<s]?\s*(\d+)/i);
- const rechargeVersion=selectedVersion?selectedVersion[1]+'单':rowFields?rowFields[1]+'单':null;
+ const rechargeVersion=selectedVersion?selectedVersion[1]+'单':versionColumn?versionColumn[1]+'单':null;
  if(rechargeVersion&&after&&rechargeVersion!==after)warnings.push(`充值版本不一致：表单选择${rechargeVersion}，备注要求${after}。`);
  // 充值页面的“当前版本”可能已被充值覆盖；不将其推断为升级前版本。
  // Normalize Chinese numerals only in the duration parsing view, never in names.
@@ -88,7 +94,7 @@ function parseText(raw,options={}){
   if(!Number.isFinite(periodDays)||periodDays<=0)warnings.push('生效至到期日期无效，请核实日期顺序与日期值。');
   else {
    if(months&&(periodDays<28*months||periodDays>32*months))warnings.push(`日期周期不一致：${periodStart}至${periodEnd}共${periodDays}天，不符合备注${months}个月的${28*months}–${32*months}天范围。`);
-   if(Math.abs(+rowFields[3]-periodDays)>1)warnings.push(`表格周期${rowFields[3]}天与日期间隔${periodDays}天不一致。`);
+   if(rowFields[3]!==null&&Math.abs(+rowFields[3]-periodDays)>1)warnings.push(`表格周期${rowFields[3]}天与日期间隔${periodDays}天不一致。`);
    if(days!==null&&Math.abs(days-periodDays)>1)warnings.push(`备注${days}天与日期间隔${periodDays}天不一致。`);
   }
  }
