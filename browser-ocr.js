@@ -181,7 +181,7 @@ async function recognizeLocally(file) {
     const image = await ocrDeadline(session, prepareScreenshot(file), 15000, '截图读取超时，请重新选择图片');
     const { data } = await ocrDeadline(session, worker.recognize(image), 90000, '截图识别超过90秒，请裁剪截图后重试');
     await new Promise(resolve=>setTimeout(resolve,0));
-    const shopLine=typeof parseText==='function'&&parseText(data.text).shopName?prepareShopNameLine(image):null;
+    const shopLine=!(typeof splitRecords==='function'&&splitRecords(data.text).length>1)&&typeof parseText==='function'&&parseText(data.text).shopName?prepareShopNameLine(image):null;
     if(shopLine){
       ocrHint('正在精细识别店铺名称…');
       try {

@@ -7,8 +7,25 @@ function autoSelectCheckType(){
  if(detected)$('pasteGroup').value=platform||'regular';
  if(detected==='full')$('paymentScope').value='offline';
 }
-function quickCheck(){
- const result=$('pasteResult');delete result.dataset.ocrPending;result.replaceChildren();result.className='status';
+function quickCheck(options){
+ const target=options&&options.single?options.target:null;
+ const rows=!target&&typeof splitRecords==='function'?splitRecords($('pasteText').value):[];
+ if(rows.length>1){
+  const result=$('pasteResult');result.replaceChildren();result.className='status';delete result.dataset.ocrPending;
+  const summary=document.createElement('h3');result.append(summary);
+  const saved={text:$('pasteText').value,plan:$('pastePlan').value,group:$('pasteGroup').value,scope:$('paymentScope').value,hint:$('typeHint').textContent,hidden:$('paymentScopeLabel').hidden};
+  const counts={good:0,bad:0,pending:0};
+  try{for(const [index,row] of rows.entries()){
+   const card=document.createElement('section');card.style.cssText='margin-top:16px;padding:18px;border:1px solid #d6e2e6;border-radius:8px';result.append(card);
+   $('pasteText').value=row;$('pastePlan').value=detectCheckType(row)||saved.plan;$('pasteGroup').value=parseText(row).group||saved.group;
+   $('paymentScope').value=$('pastePlan').value==='full'?'offline':saved.scope;
+   quickCheck({single:true,target:card});
+   const state=card.className.split(' ').find(c=>['good','bad','pending'].includes(c))||'pending';counts[state]++;
+   if(!parseText(row).shopName){const label=document.createElement('p');label.textContent='记录 '+(index+1);card.append(label);}
+  }}finally{$('pasteText').value=saved.text;$('pastePlan').value=saved.plan;$('pasteGroup').value=saved.group;$('paymentScope').value=saved.scope;$('typeHint').textContent=saved.hint;$('paymentScopeLabel').hidden=saved.hidden;}
+  summary.textContent='共 '+rows.length+' 家 · 通过 '+counts.good+' 家 · 异常 '+counts.bad+' 家 · 待确认 '+counts.pending+' 家';return;
+ }
+ const result=target||$('pasteResult');delete result.dataset.ocrPending;result.replaceChildren();result.className='status';
  const node=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e};
  const add=text=>result.append(node('p',text));
  const heading=(title,subtitle)=>{result.append(node('h3',title,'result-title'));if(subtitle)result.append(node('p',subtitle,'result-subtitle'))};

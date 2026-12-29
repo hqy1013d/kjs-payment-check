@@ -159,5 +159,12 @@ function detectCheckType(raw){
  }
  return null;
 }
-if(typeof module!=='undefined')module.exports={parseText,detectCheckType};else {root.parseText=parseText;root.detectCheckType=detectCheckType;}
+function splitRecords(raw){
+ const lines=raw.normalize('NFKC').split(/\r?\n/),records=[];let current=[];
+ const startsRow=line=>/^[ \t]*(?:[a-fA-F0-9]{8,}|\d{5,})[ \t]+(?=[^\d\s])/.test(line);
+ for(const line of lines){if(startsRow(line)){if(current.length)records.push(current.join('\n'));current=[line];}else if(current.length)current.push(line);}
+ if(current.length)records.push(current.join('\n'));
+ return records.length>1?records:[raw];
+}
+if(typeof module!=='undefined')module.exports={parseText,detectCheckType,splitRecords};else {root.parseText=parseText;root.detectCheckType=detectCheckType;root.splitRecords=splitRecords;}
 })(globalThis);
