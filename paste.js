@@ -13,15 +13,26 @@ function quickCheck(options){
  if(rows.length>1){
   const result=$('pasteResult');result.replaceChildren();result.className='status';delete result.dataset.ocrPending;
   const summary=document.createElement('h3');result.append(summary);
+  const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
+  const wrap=make('div');wrap.style.cssText='overflow-x:auto';const table=make('table');table.className='batch-table';
+  const head=make('thead'),headRow=make('tr');for(const title of ['店铺','核对结果','充值 / 目标版本','周期','填写金额','应收金额','问题说明','明细'])headRow.append(make('th',title));head.append(headRow);
+  const body=make('tbody');table.append(head,body);wrap.append(table);result.append(wrap);
   const saved={text:$('pasteText').value,plan:$('pastePlan').value,group:$('pasteGroup').value,scope:$('paymentScope').value,hint:$('typeHint').textContent,hidden:$('paymentScopeLabel').hidden};
   const counts={good:0,bad:0,pending:0};
   try{for(const [index,row] of rows.entries()){
-   const card=document.createElement('section');card.style.cssText='margin-top:16px;padding:18px;border:1px solid #d6e2e6;border-radius:8px';result.append(card);
+   const card=document.createElement('section');
    $('pasteText').value=row;$('pastePlan').value=detectCheckType(row)||saved.plan;$('pasteGroup').value=parseText(row).group||saved.group;
    $('paymentScope').value=$('pastePlan').value==='full'?'offline':saved.scope;
    quickCheck({single:true,target:card});
    const state=card.className.split(' ').find(c=>['good','bad','pending'].includes(c))||'pending';counts[state]++;
-   if(!parseText(row).shopName){const label=document.createElement('p');label.textContent='记录 '+(index+1);card.append(label);}
+   const p=parseText(row,{plan:$('pastePlan').value}),tr=make('tr');
+   const metrics=[...card.children].find(e=>e.className==='result-metrics');const reference=metrics?metrics.children[0].children[1].textContent:'—';
+   const issue=[...p.warnings,...(p.missing.length?['缺少：'+p.missing.join('、')]:[])].join('；')||(state==='good'?'—':card.children[1]?.textContent||'请展开明细确认');
+   const version=(p.rechargeVersion||'未识别')+' / '+(p.after||'未识别');
+   const period=(p.months?p.months+'个月':'未识别')+(p.periodDays!==null?' · '+p.periodDays+'天':'');
+   for(const value of [p.shopName||'记录 '+(index+1),card.children[0]?.textContent||'待确认',version,period,p.amount===null?'未识别':money(p.amount),reference,issue])tr.append(make('td',value));
+   tr.children[1].style.color=state==='good'?'#166844':state==='bad'?'#b32f22':'#895900';
+   const detailCell=make('td'),details=make('details');details.append(make('summary','展开'),card);detailCell.append(details);tr.append(detailCell);body.append(tr);
   }}finally{$('pasteText').value=saved.text;$('pastePlan').value=saved.plan;$('pasteGroup').value=saved.group;$('paymentScope').value=saved.scope;$('typeHint').textContent=saved.hint;$('paymentScopeLabel').hidden=saved.hidden;}
   summary.textContent='共 '+rows.length+' 家 · 通过 '+counts.good+' 家 · 异常 '+counts.bad+' 家 · 待确认 '+counts.pending+' 家';return;
  }

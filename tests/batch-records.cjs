@@ -13,3 +13,6 @@ check(raw,'共 3 家 · 通过 3 家 · 异常 0 家 · 待确认 0 家');
 check([a,b.replace('≤500','≤300'),c].join('\n'),'共 3 家 · 通过 2 家 · 异常 1 家 · 待确认 0 家');
 check([a,b.replace('1个月',''),c].join('\n'),'共 3 家 · 通过 2 家 · 异常 0 家 · 待确认 1 家');
 console.log('PASS batch split, wrapped note, independent amount/version/period results, counts and original input preservation');
+check(raw,'共 3 家 · 通过 3 家 · 异常 0 家 · 待确认 0 家');
+const table=get('pasteResult').children[1].children[0];assert.equal(table.className,'batch-table');assert.equal(table.children[0].children[0].children.length,8);const tableRows=table.children[1].children;assert.equal(tableRows.length,3);assert.equal(tableRows[1].children[0].textContent,'示例店铺B');assert.equal(tableRows[1].children[2].textContent,'500单 / 500单');assert.equal(tableRows[1].children[4].textContent,'¥ 20.00');assert.equal(tableRows[1].children[5].textContent,'¥ 20.00');assert.equal(tableRows[1].children[7].children[0].children[0].textContent,'展开');assert.equal(tableRows[1].children[7].children[0].open,undefined);
+console.log('PASS compact table columns, three shop rows, amounts, independent details collapsed by default');
