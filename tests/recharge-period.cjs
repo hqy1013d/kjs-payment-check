@@ -25,3 +25,9 @@ for(const version of ['=300','≤300 |','<300；','300,','300','5300|','s300']){
 }
 assert.equal(parseText('900000001 示例店铺A 临时单量升级 2030-12-29 348天 2030-12-29 | 2031-12-11 225.00 | 225.00 100单升级300单11个月225元').rechargeVersion,null);
 console.log('PASS first-date column fallback with OCR service/symbol/separator errors, independent mismatch and missing-version safety');
+for(const token of ['EI000','<I000','<l000','100O','1OOO']){
+ const text='900000001 示例店铺A 临时单量升级 '+token+' 2030-12-29 86天 2030-12-29 | 2031-03-24 290.00 | 290.00 100单升级1000单3个月290元';
+ assert.equal(parseText(text,{plan:'upgrade'}).rechargeVersion,'1000单',token);
+}
+assert.equal(parseText('充值版本：I000\n100单升级1000单3个月290元').rechargeVersion,'1000单');
+console.log('PASS actual engine I000 pattern with synthetic row; isolated I/l and O digit confusion');

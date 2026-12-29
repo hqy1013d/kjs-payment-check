@@ -52,12 +52,13 @@ function parseText(raw,options={}){
  // Read columns independently: OCR may alter the service label or day unit.
  const dates=[...rowText.matchAll(/\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/g)];
  const beforeDate=dates.length?rowText.slice(0,dates[0].index):rowText;
- const trailingVersion=dates.length?beforeDate.match(/(?<!\d)(\d{1,6})(?:单)?[|｜,，;；:：。=<>≤≦\[\](){}]*$/):null;
+ const trailingVersion=dates.length?beforeDate.match(/(?<![\dIlOo])([\dIlOo]{1,6})(?:单)?[|｜,，;；:：。=<>≤≦\[\](){}]*$/):null;
  const versionColumn=beforeDate.match(/[<≤≦s]\s*(\d+)(?:单)?$/i)||beforeDate.match(/(?:升级|订购(?:\/定制)?(?:\([^)]*\))?)(\d+)(?:单)?$/)||trailingVersion;
  const dayColumn=dates.length>=2?rowText.slice(dates[0].index+dates[0][0].length,dates[1].index).match(/^(\d+)(?:天|夭|大|%|日)$/):null;
  const rowFields=dates.length>=3?[null,versionColumn?versionColumn[1]:null,dates[0][0],dayColumn?dayColumn[1]:null,dates[1][0].replace(/[/.]/g,'-'),dates[2][0].replace(/[/.]/g,'-')]:null;
- const selectedVersion=text.match(/充值版本\s*[:：]?\s*[<s=≤≦]*\s*(\d+)/i);
- const rawRecharge=selectedVersion?selectedVersion[1]:versionColumn?versionColumn[1]:null;
+ const selectedVersion=text.match(/充值版本\s*[:：]?\s*[<s=≤≦]*\s*([\dIlOo]+)/i);
+ const rawRechargeToken=selectedVersion?selectedVersion[1]:versionColumn?versionColumn[1]:null;
+ const rawRecharge=rawRechargeToken?rawRechargeToken.replace(/[Il]/g,'1').replace(/[Oo]/g,'0'):null;
  const validTiers=new Set(['100','300','500','1000','2000','3000','4000','5000','6000','7000','8000','10000','15000','20000','25000','30000','35000','40000','45000','50000','55000','60000']);
  const correctedRecharge=rawRecharge&&!validTiers.has(rawRecharge)&&rawRecharge.startsWith('5')&&validTiers.has(rawRecharge.slice(1))?rawRecharge.slice(1):rawRecharge;
  const versionCorrection=rawRecharge!==correctedRecharge?'“≤”可能被识别成5，已按'+correctedRecharge+'单核验，请对照原图确认。':null;
