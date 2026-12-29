@@ -18,3 +18,10 @@ for(const [raw,expected] of [['5300','300'],['5500','500'],['51000','1000'],['50
 }
 assert.equal(parseText('充值版本：5500\n300单升级500单2个月35元').rechargeVersion,'500单');
 console.log('PASS OCR ≤ read as 5 corrected only for invalid tiers; real 5000 and 55000 preserved');
+for(const version of ['=300','≤300 |','<300；','300,','300','5300|','s300']){
+ const text='900000001 示例店铺A 临时单量升汲 '+version+' 2030-12-29 348天 2030-12-29 | 2031-12-11 225.00 | 225.00 100单升级300单11个月225元';
+ const p=parseText(text,{plan:'upgrade'});assert.equal(p.rechargeVersion,'300单',version);assert.equal(p.periodDays,347);assert.equal(p.warnings.length,0);
+ const mismatch=parseText(text.replace('升级300单11','升级500单11'),{plan:'upgrade'});assert.ok(mismatch.warnings.some(w=>w.includes('充值版本不一致')));
+}
+assert.equal(parseText('900000001 示例店铺A 临时单量升级 2030-12-29 348天 2030-12-29 | 2031-12-11 225.00 | 225.00 100单升级300单11个月225元').rechargeVersion,null);
+console.log('PASS first-date column fallback with OCR service/symbol/separator errors, independent mismatch and missing-version safety');
