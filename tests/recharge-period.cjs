@@ -12,3 +12,9 @@ for(const sample of [row.replace('91天','91%'),row.replace('91天','91夭'),row
  const p=parseText(sample,{plan:'upgrade'});assert.equal(p.rechargeVersion,'300单');assert.equal(p.periodDays,90);assert.ok(p.warnings.some(w=>w.includes('充值版本不一致')));
 }
 console.log('PASS independent columns with OCR service errors, day-unit errors, newlines, date spacing and quotes');
+for(const [raw,expected] of [['5300','300'],['5500','500'],['51000','1000'],['5000','5000'],['55000','55000'],['53000','3000']]){
+ const sample='900000001 示例店铺A 临时单量升级 '+raw+' 2030-12-29 62天 2030-12-29 | 2031-02-28 35.00 | 35.00 300单升级500单2个月35元';
+ const p=parseText(sample);assert.equal(p.rechargeVersion,expected+'单');if(raw!==expected)assert.ok(p.versionCorrection);else assert.equal(p.versionCorrection,null);
+}
+assert.equal(parseText('充值版本：5500\n300单升级500单2个月35元').rechargeVersion,'500单');
+console.log('PASS OCR ≤ read as 5 corrected only for invalid tiers; real 5000 and 55000 preserved');

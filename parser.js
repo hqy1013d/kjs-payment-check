@@ -56,7 +56,13 @@ function parseText(raw,options={}){
  const dayColumn=dates.length>=2?rowText.slice(dates[0].index+dates[0][0].length,dates[1].index).match(/^(\d+)(?:天|夭|大|%|日)$/):null;
  const rowFields=dates.length>=3?[null,versionColumn?versionColumn[1]:null,dates[0][0],dayColumn?dayColumn[1]:null,dates[1][0].replace(/[/.]/g,'-'),dates[2][0].replace(/[/.]/g,'-')]:null;
  const selectedVersion=text.match(/充值版本\s*[:：]?\s*[<s]?\s*(\d+)/i);
- const rechargeVersion=selectedVersion?selectedVersion[1]+'单':versionColumn?versionColumn[1]+'单':null;
+ const rawRecharge=selectedVersion?selectedVersion[1]:versionColumn?versionColumn[1]:null;
+ const validTiers=new Set(['100','300','500','1000','2000','3000','4000','5000','6000','7000','8000','10000','15000','20000','25000','30000','35000','40000','45000','50000','55000','60000']);
+ const correctedRecharge=rawRecharge&&!validTiers.has(rawRecharge)&&rawRecharge.startsWith('5')&&validTiers.has(rawRecharge.slice(1))?rawRecharge.slice(1):rawRecharge;
+ const versionCorrection=rawRecharge!==correctedRecharge?'“≤”可能被识别成5，已按'+correctedRecharge+'单核验，请对照原图确认。':null;
+ const rechargeVersion=correctedRecharge?correctedRecharge+'单':null;
+ if(versionCorrection&&after===rawRecharge+'单'&&!up)after=rechargeVersion;
+
  if(rechargeVersion&&after&&rechargeVersion!==after)warnings.push(`充值版本不一致：表单选择${rechargeVersion}，备注要求${after}。`);
  // 充值页面的“当前版本”可能已被充值覆盖；不将其推断为升级前版本。
  // Normalize Chinese numerals only in the duration parsing view, never in names.
@@ -140,7 +146,7 @@ function parseText(raw,options={}){
  if(!after)missing.push(mode==='order'?'订购版本':'升级后版本');
  if(!months)missing.push('时长');else if(!Number.isInteger(months)||months<1||months>12)warnings.push('时长须为1至12个月。');
  if(amount===null)missing.push('待核对金额');else if(amount<0||Math.abs(amount*100-Math.round(amount*100))>1e-6)warnings.push('金额须为非负数，最多两位小数。');
- return {mode,group,before,after,months,amount,plan,discount,missing,warnings,start,end,shopName,shopId,formula,roundingPairs,days,dayCandidates,rechargeVersion,periodStart,periodEnd,periodDays};
+ return {mode,group,before,after,months,amount,plan,discount,missing,warnings,start,end,shopName,shopId,formula,roundingPairs,days,dayCandidates,rechargeVersion,versionCorrection,periodStart,periodEnd,periodDays};
 }
 function detectCheckType(raw){
  const parsed=parseText(raw);
