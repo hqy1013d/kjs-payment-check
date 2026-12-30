@@ -7,3 +7,5 @@ for(const char of ['“','”','"',"'",'‘','’','「','」']){
 assert.ok(parseText(row.replace('0.9=792','0.9=700'),{plan:'bulk'}).warnings.length);
 const full=parseText('软件线下订购（小红书）100单12个月389*“0.85=330元',{plan:'full'});assert.equal(full.discount,0.85);assert.equal(full.formula.base,0);assert.equal(full.warnings.length,0);
 console.log('PASS quoted OCR discount expression, amount and tier/date preservation, full-price discount and conflicting amount safety');
+
+const implicit=parseText(row.replace('*“0.9','“0.9'),{plan:'bulk'});assert.equal(implicit.discount,0.9);assert.equal(implicit.warnings.length,0);assert.equal(implicit.missing.length,0);

@@ -6,7 +6,7 @@
 #ocrHint:empty{display:none}
 .batch-table{width:100%;border-collapse:collapse;font-size:14px;background:white}.batch-table th,.batch-table td{padding:12px 10px;border-bottom:1px solid #d6e2e6;text-align:left;vertical-align:top;min-width:80px}.batch-table th{background:#f1f6f7;white-space:nowrap}.batch-table td:first-child{min-width:140px;font-weight:600}.batch-table td:nth-child(7){min-width:170px}.batch-toggle{padding:5px 10px;background:white;color:#16745e;border:1px solid #b9d1ce;border-radius:5px;cursor:pointer;white-space:nowrap}.batch-table .batch-detail-row>td{padding:14px;min-width:0;font-weight:400;background:#f7fafb}.batch-table .batch-detail-row[hidden]{display:none}.batch-table .batch-detail-row .status{margin:0;width:100%;box-sizing:border-box}.batch-table .result-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style></head><body>
-<header><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><small>金额核对工具</small><small id="webVersion">网页版：v.111.49</small></div><h1>线下支付核对</h1><p style="margin-bottom:0;color:#c4d7d7">复制一段报价或粘贴充值截图，自动提取信息，检查算得对不对。</p></header>
+<header><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><small>金额核对工具</small><small id="webVersion">网页版：v.111.50</small></div><h1>线下支付核对</h1><p style="margin-bottom:0;color:#c4d7d7">复制一段报价或粘贴充值截图，自动提取信息，检查算得对不对。</p></header>
 <main><section class="card" id="installationPanel" hidden style="margin-bottom:22px"><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="installApp">安装到Mac / Windows</button><button id="prepareOffline">准备离线使用</button></div><p id="installStatus" class="muted">共享网页版 · 202605V2价目表。支持Chrome / Edge桌面安装；首次使用截图识别需下载组件，截图不会上传。每人独立核对，不共享输入记录。</p></section>
 <section class="card" id="pasteZone"><h2>你要核对的内容</h2>
 <label for="pasteText">粘贴文字或截图（Mac：⌘V / Windows：Ctrl+V）</label>
@@ -381,16 +381,18 @@ function prepareShopNameLine(image) {
  ctx.putImageData(line,0,0);return canvas;
 }
 async function repairPaymentDecimals(data,image,worker,session){
- if(typeof parseText!=='function'||!data.tsv)return data.text;
- const pairs=[...data.text.matchAll(/(?<![\d.])(\d+00)\s*[|｜]\s*(\d+00)(?![\d.])/g)];
+ if(!data.tsv)return data.text;
+ const pairs=[...data.text.matchAll(/(?<![\d.])(\d{3,}00)\s*[|｜]\s*(\d{3,}00)(?![\d.])/g)];
  let text=data.text;
  for(const pair of pairs){
   if(pair[1]!==pair[2])continue;
-  const records=typeof splitRecords==='function'?splitRecords(data.text):[data.text];
-  if(!records.some(row=>{const p=parseText(row);return p.formula&&p.formula.amount!==null&&Number(pair[1])===Math.round(p.formula.amount*100)}))continue;
-  const words=data.tsv.split(/\r?\n/).slice(1).map(line=>line.split('\t')).filter(c=>c[0]==='5'&&c.length>=12&&c[11].replace(/[|｜]/g,'').trim()===pair[1]);
-  // Only use a unique pair of payment words on the same row.
-  if(words.length!==2||Math.abs(+words[0][7]-+words[1][7])>Math.max(+words[0][9],+words[1][9]))continue;
+  const words=data.tsv.split(/\r?\n/).map(line=>line.split('\t')).filter(c=>{
+   if(c[0]!=='5'||c.length<12)return false;
+   const value=c[11].trim();return value.replace(/[.|｜\s]/g,'')===pair[1]||value.replace(/[.|｜\s]/g,'')===pair[1]+pair[2];
+  });
+  const digits=words.map(c=>c[11].replace(/[.|｜\s]/g,'')).join('');
+  // TSV may combine both payment columns into a single word box.
+  if(!words.length||digits!==pair[1]+pair[2]||Math.max(...words.map(c=>+c[7]))-Math.min(...words.map(c=>+c[7]))>Math.max(...words.map(c=>+c[9])))continue;
   const left=Math.max(0,Math.min(...words.map(c=>+c[6]))-6),top=Math.max(0,Math.min(...words.map(c=>+c[7]))-6);
   const right=Math.min(image.width,Math.max(...words.map(c=>+c[6]+ +c[8]))+6),bottom=Math.min(image.height,Math.max(...words.map(c=>+c[7]+ +c[9]))+6);
   if(right<=left||bottom<=top)continue;
@@ -472,7 +474,7 @@ function parseText(raw,options={}){
  // Treat OCR quotation marks as whitespace only in the calculation view.
  // Preserve character positions for separating payment columns from notes.
  const calculationText=text.replace(/[“”"'‘’「」]/g,' ');
- const differenceExpression=calculationText.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
+ const differenceExpression=calculationText.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*(?:[*×xX]\s*)?(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
  const fullExpression=group==='full'?calculationText.match(/(?<![\d.])(\d+(?:\.\d+)?)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/):null;
  const expression=differenceExpression||(fullExpression?Object.assign([fullExpression[0],fullExpression[1],'0',fullExpression[2],fullExpression[3]],{index:fullExpression.index}):null);
  const formula=expression?{original:+expression[1],base:+expression[2],discount:+expression[3],amount:expression[4]===undefined?null:+expression[4]}:null;

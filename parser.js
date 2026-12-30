@@ -35,7 +35,7 @@ function parseText(raw,options={}){
  // Treat OCR quotation marks as whitespace only in the calculation view.
  // Preserve character positions for separating payment columns from notes.
  const calculationText=text.replace(/[“”"'‘’「」]/g,' ');
- const differenceExpression=calculationText.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
+ const differenceExpression=calculationText.match(/\(\s*(\d+(?:\.\d+)?)\s*[-−–]\s*(\d+(?:\.\d+)?)\s*\)\s*(?:[*×xX]\s*)?(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/);
  const fullExpression=group==='full'?calculationText.match(/(?<![\d.])(\d+(?:\.\d+)?)\s*[*×xX]\s*(0?\.\d+|1(?:\.0+)?)\s*(?:=\s*(\d+(?:\.\d+)?))?/):null;
  const expression=differenceExpression||(fullExpression?Object.assign([fullExpression[0],fullExpression[1],'0',fullExpression[2],fullExpression[3]],{index:fullExpression.index}):null);
  const formula=expression?{original:+expression[1],base:+expression[2],discount:+expression[3],amount:expression[4]===undefined?null:+expression[4]}:null;
