@@ -140,7 +140,7 @@ function parseText(raw,options={}){
  if(['multi','bulk'].includes(options.plan)){if(plan&&plan!==options.plan)warnings.push('选择的优惠方案与文字不一致。');plan=options.plan}
  if(!plan&&formula)plan='formula';
  if(formula&&d&&Math.abs(discount-formula.discount)>1e-8)warnings.push('文字折扣与备注算式折扣不一致。');
- if(formula&&amount!==null&&formula.amount!==null)checkAmounts(amount,formula.amount,'表单金额与备注算式结果不一致。');
+ if(formula&&amount!==null&&formula.amount!==null)checkAmounts(amount,formula.amount,`表单金额${amount}元与备注算式结果${formula.amount}元不一致。${amount===Math.round(formula.amount*100)?'支付金额可能漏识别小数点，请对照原图确认。':''}`);
  if(mode==='order'&&!plan&&!discount)plan='none';
  if(mode==='order'&&group==='full'&&discount){if(!plan)plan='fullDiscount';if(months!==12)warnings.push('小红书订购优惠仅支持12个月，请确认周期或取消折扣。');}
  if(mode==='order'&&discount&&!plan)missing.push('优惠类型（多店或大单）');

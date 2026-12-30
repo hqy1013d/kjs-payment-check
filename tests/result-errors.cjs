@@ -7,5 +7,5 @@ assert.equal($('pasteResult').children.filter(n=>n.textContent&&n.textContent.in
 assert.match($('pasteResult').children.at(-1).textContent,/修改业务表单中的日期或备注/);
 check('900000001 示例店铺A 临时单量升级 ≤300 2030-12-28 91天 2030-12-28 | 2031-03-28 50.00 | 50.00 300单升级到500单3个月50元','充值版本有误',/当前选择：300单；应选择：500单/);
 $('pasteText').value='100单升级300单30元';ctx.quickCheck();assert.equal($('pasteResult').children[0].textContent,'暂无法核对');
-assert.match(fs.readFileSync('index.html','utf8'),/网页版：v\.111\.48/);
+assert.match(fs.readFileSync('index.html','utf8'),/网页版：v\.111\.49/);
 console.log('PASS form date mismatch error, table version error, incomplete input pending, new version format');

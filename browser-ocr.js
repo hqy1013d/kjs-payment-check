@@ -170,6 +170,31 @@ function prepareShopNameLine(image) {
  for(let i=0;i<line.data.length;i+=4){const gray=255-Math.min(255,Math.max(0,(line.data[i+2]-line.data[i])*1.7));line.data[i]=line.data[i+1]=line.data[i+2]=gray;line.data[i+3]=255;}
  ctx.putImageData(line,0,0);return canvas;
 }
+async function repairPaymentDecimals(data,image,worker,session){
+ if(typeof parseText!=='function'||!data.tsv)return data.text;
+ const pairs=[...data.text.matchAll(/(?<![\d.])(\d+00)\s*[|｜]\s*(\d+00)(?![\d.])/g)];
+ let text=data.text;
+ for(const pair of pairs){
+  if(pair[1]!==pair[2])continue;
+  const records=typeof splitRecords==='function'?splitRecords(data.text):[data.text];
+  if(!records.some(row=>{const p=parseText(row);return p.formula&&p.formula.amount!==null&&Number(pair[1])===Math.round(p.formula.amount*100)}))continue;
+  const words=data.tsv.split(/\r?\n/).slice(1).map(line=>line.split('\t')).filter(c=>c[0]==='5'&&c.length>=12&&c[11].replace(/[|｜]/g,'').trim()===pair[1]);
+  // Only use a unique pair of payment words on the same row.
+  if(words.length!==2||Math.abs(+words[0][7]-+words[1][7])>Math.max(+words[0][9],+words[1][9]))continue;
+  const left=Math.max(0,Math.min(...words.map(c=>+c[6]))-6),top=Math.max(0,Math.min(...words.map(c=>+c[7]))-6);
+  const right=Math.min(image.width,Math.max(...words.map(c=>+c[6]+ +c[8]))+6),bottom=Math.min(image.height,Math.max(...words.map(c=>+c[7]+ +c[9]))+6);
+  if(right<=left||bottom<=top)continue;
+  const crop=document.createElement('canvas'),scale=Math.min(4,80/(bottom-top));crop.width=Math.ceil((right-left)*scale);crop.height=Math.ceil((bottom-top)*scale);
+  const ctx=crop.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,crop.width,crop.height);ctx.drawImage(image,left,top,right-left,bottom-top,0,0,crop.width,crop.height);
+  ocrHint('正在精细识别支付金额的小数点…');
+  try{
+   const result=await ocrDeadline(session,worker.recognize(crop,{tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789.| '}),15000,'金额精细识别超时');
+   const match=result.data.text.trim().match(/^(\d+\.\d{2})\s*[|｜Il]?\s*(\d+\.\d{2})$/);
+   if(match&&result.data.confidence>=70&&Math.round(Number(match[1])*100)===Number(pair[1])&&Math.round(Number(match[2])*100)===Number(pair[2]))text=text.replace(pair[0],match[1]+' | '+match[2]);
+  }catch(error){if(session.closed)throw error;}
+ }
+ return text;
+}
 async function recognizeLocally(file) {
   // Replace unfinished work instead of queuing behind a stalled screenshot.
   if (ocrSession?.busy) cancelOCR();
@@ -179,7 +204,8 @@ async function recognizeLocally(file) {
     const worker = await session.ready;
     ocrHint('正在处理截图，请稍等…');
     const image = await ocrDeadline(session, prepareScreenshot(file), 15000, '截图读取超时，请重新选择图片');
-    const { data } = await ocrDeadline(session, worker.recognize(image), 90000, '截图识别超过90秒，请裁剪截图后重试');
+    const { data } = await ocrDeadline(session, worker.recognize(image,{}, {text:true,tsv:true}), 90000, '截图识别超过90秒，请裁剪截图后重试');
+    data.text=await repairPaymentDecimals(data,image,worker,session);
     await new Promise(resolve=>setTimeout(resolve,0));
     const shopLine=!(typeof splitRecords==='function'&&splitRecords(data.text).length>1)&&typeof parseText==='function'&&parseText(data.text).shopName?prepareShopNameLine(image):null;
     if(shopLine){

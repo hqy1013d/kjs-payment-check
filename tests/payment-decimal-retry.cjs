@@ -1,0 +1,11 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),{parseText,splitRecords}=require('../parser.js');
+const text='900000001 示例店铺A 软件订购/定制 ≤1000 2030-12-30 366天 2030-12-30 | 2031-12-30 79200 | 79200 1000单一年(1269-389)*0.9=792';
+const tsv='level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n5\t1\t1\t1\t1\t1\t100\t10\t60\t20\t80\t79200\n5\t1\t1\t1\t1\t2\t180\t10\t60\t20\t80\t79200';
+const c=vm.createContext({parseText,splitRecords,setTimeout,clearTimeout,document:{getElementById:()=>({textContent:''}),createElement:()=>({getContext:()=>({fillRect(){},drawImage(){}})})}});vm.runInContext(fs.readFileSync('browser-ocr.js','utf8'),c);
+(async()=>{let calls=0;const worker=(out,confidence=95)=>({recognize:async()=>{calls++;return {data:{text:out,confidence}}}}),image={width:500,height:100},session={failure:new Promise(()=>{}),closed:false};
+const fixed=await c.repairPaymentDecimals({text,tsv},image,worker('792.00 | 792.00'),session);assert.match(fixed,/792\.00 \| 792\.00/);assert.equal(parseText(fixed,{plan:'bulk'}).warnings.length,0);
+for(const [out,confidence] of [['79200 | 79200',95],['792.00 | 792.00',20],['792.00 | 700.00',95]])assert.equal(await c.repairPaymentDecimals({text,tsv},image,worker(out,confidence),session),text);
+const previous=calls;assert.equal(await c.repairPaymentDecimals({text,tsv:''},image,worker('792.00 | 792.00'),session),text);assert.equal(calls,previous);
+assert.ok(parseText(text,{plan:'bulk'}).warnings.some(w=>w.includes('79200元')&&w.includes('792元')&&w.includes('小数点')));
+console.log('PASS decimal correction requires independent high-confidence pixel recognition; retains genuine/ambiguous amounts and explains conflicts');
+})().catch(e=>{console.error(e);process.exitCode=1});
