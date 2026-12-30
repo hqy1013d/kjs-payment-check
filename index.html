@@ -6,7 +6,7 @@
 #ocrHint:empty{display:none}
 .batch-table{width:100%;border-collapse:collapse;font-size:14px;background:white}.batch-table th,.batch-table td{padding:12px 10px;border-bottom:1px solid #d6e2e6;text-align:left;vertical-align:top;min-width:80px}.batch-table th{background:#f1f6f7;white-space:nowrap}.batch-table td:first-child{min-width:140px;font-weight:600}.batch-table td:nth-child(7){min-width:170px}.batch-toggle{padding:5px 10px;background:white;color:#16745e;border:1px solid #b9d1ce;border-radius:5px;cursor:pointer;white-space:nowrap}.batch-table .batch-detail-row>td{padding:14px;min-width:0;font-weight:400;background:#f7fafb}.batch-table .batch-detail-row[hidden]{display:none}.batch-table .batch-detail-row .status{margin:0;width:100%;box-sizing:border-box}.batch-table .result-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style></head><body>
-<header><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><small>金额核对工具</small><small id="webVersion">网页版：v.111.50</small></div><h1>线下支付核对</h1><p style="margin-bottom:0;color:#c4d7d7">复制一段报价或粘贴充值截图，自动提取信息，检查算得对不对。</p></header>
+<header><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><small>金额核对工具</small><small id="webVersion">网页版：v.111.51</small></div><h1>线下支付核对</h1><p style="margin-bottom:0;color:#c4d7d7">复制一段报价或粘贴充值截图，自动提取信息，检查算得对不对。</p></header>
 <main><section class="card" id="installationPanel" hidden style="margin-bottom:22px"><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="installApp">安装到Mac / Windows</button><button id="prepareOffline">准备离线使用</button></div><p id="installStatus" class="muted">共享网页版 · 202605V2价目表。支持Chrome / Edge桌面安装；首次使用截图识别需下载组件，截图不会上传。每人独立核对，不共享输入记录。</p></section>
 <section class="card" id="pasteZone"><h2>你要核对的内容</h2>
 <label for="pasteText">粘贴文字或截图（Mac：⌘V / Windows：Ctrl+V）</label>
@@ -393,10 +393,10 @@ async function repairPaymentDecimals(data,image,worker,session){
   const digits=words.map(c=>c[11].replace(/[.|｜\s]/g,'')).join('');
   // TSV may combine both payment columns into a single word box.
   if(!words.length||digits!==pair[1]+pair[2]||Math.max(...words.map(c=>+c[7]))-Math.min(...words.map(c=>+c[7]))>Math.max(...words.map(c=>+c[9])))continue;
-  const left=Math.max(0,Math.min(...words.map(c=>+c[6]))-6),top=Math.max(0,Math.min(...words.map(c=>+c[7]))-6);
-  const right=Math.min(image.width,Math.max(...words.map(c=>+c[6]+ +c[8]))+6),bottom=Math.min(image.height,Math.max(...words.map(c=>+c[7]+ +c[9]))+6);
+  const left=Math.max(0,Math.min(...words.map(c=>+c[6]))-10),top=Math.max(0,Math.min(...words.map(c=>+c[7]))-10);
+  const right=Math.min(image.width,Math.max(...words.map(c=>+c[6]+ +c[8]))+10),bottom=Math.min(image.height,Math.max(...words.map(c=>+c[7]+ +c[9]))+10);
   if(right<=left||bottom<=top)continue;
-  const crop=document.createElement('canvas'),scale=Math.min(4,80/(bottom-top));crop.width=Math.ceil((right-left)*scale);crop.height=Math.ceil((bottom-top)*scale);
+  const crop=document.createElement('canvas'),scale=3;crop.width=Math.ceil((right-left)*scale);crop.height=Math.ceil((bottom-top)*scale);
   const ctx=crop.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,crop.width,crop.height);ctx.drawImage(image,left,top,right-left,bottom-top,0,0,crop.width,crop.height);
   ocrHint('正在精细识别支付金额的小数点…');
   try{

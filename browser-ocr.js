@@ -183,10 +183,10 @@ async function repairPaymentDecimals(data,image,worker,session){
   const digits=words.map(c=>c[11].replace(/[.|｜\s]/g,'')).join('');
   // TSV may combine both payment columns into a single word box.
   if(!words.length||digits!==pair[1]+pair[2]||Math.max(...words.map(c=>+c[7]))-Math.min(...words.map(c=>+c[7]))>Math.max(...words.map(c=>+c[9])))continue;
-  const left=Math.max(0,Math.min(...words.map(c=>+c[6]))-6),top=Math.max(0,Math.min(...words.map(c=>+c[7]))-6);
-  const right=Math.min(image.width,Math.max(...words.map(c=>+c[6]+ +c[8]))+6),bottom=Math.min(image.height,Math.max(...words.map(c=>+c[7]+ +c[9]))+6);
+  const left=Math.max(0,Math.min(...words.map(c=>+c[6]))-10),top=Math.max(0,Math.min(...words.map(c=>+c[7]))-10);
+  const right=Math.min(image.width,Math.max(...words.map(c=>+c[6]+ +c[8]))+10),bottom=Math.min(image.height,Math.max(...words.map(c=>+c[7]+ +c[9]))+10);
   if(right<=left||bottom<=top)continue;
-  const crop=document.createElement('canvas'),scale=Math.min(4,80/(bottom-top));crop.width=Math.ceil((right-left)*scale);crop.height=Math.ceil((bottom-top)*scale);
+  const crop=document.createElement('canvas'),scale=3;crop.width=Math.ceil((right-left)*scale);crop.height=Math.ceil((bottom-top)*scale);
   const ctx=crop.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,crop.width,crop.height);ctx.drawImage(image,left,top,right-left,bottom-top,0,0,crop.width,crop.height);
   ocrHint('正在精细识别支付金额的小数点…');
   try{
