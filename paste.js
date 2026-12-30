@@ -32,7 +32,9 @@ function quickCheck(options){
    const period=(p.months?p.months+'个月':'未识别')+(p.periodDays!==null?' · '+p.periodDays+'天':'');
    for(const value of [p.shopName||'记录 '+(index+1),card.children[0]?.textContent||'待确认',version,period,p.amount===null?'未识别':money(p.amount),reference,issue])tr.append(make('td',value));
    tr.children[1].style.color=state==='good'?'#166844':state==='bad'?'#b32f22':'#895900';
-   const detailCell=make('td'),details=make('details');details.append(make('summary','展开'),card);detailCell.append(details);tr.append(detailCell);body.append(tr);
+   const detailCell=make('td'),button=make('button','展开');button.type='button';button.className='batch-toggle';button.setAttribute('aria-expanded','false');detailCell.append(button);tr.append(detailCell);
+   const detailRow=make('tr');detailRow.className='batch-detail-row';detailRow.hidden=true;const expandedCell=make('td');expandedCell.colSpan=8;expandedCell.append(card);detailRow.append(expandedCell);
+   button.onclick=()=>{detailRow.hidden=!detailRow.hidden;button.textContent=detailRow.hidden?'展开':'收起';button.setAttribute('aria-expanded',String(!detailRow.hidden));};body.append(tr,detailRow);
   }}finally{$('pasteText').value=saved.text;$('pastePlan').value=saved.plan;$('pasteGroup').value=saved.group;$('paymentScope').value=saved.scope;$('typeHint').textContent=saved.hint;$('paymentScopeLabel').hidden=saved.hidden;}
   summary.textContent='共 '+rows.length+' 家 · 通过 '+counts.good+' 家 · 异常 '+counts.bad+' 家 · 待确认 '+counts.pending+' 家';return;
  }
